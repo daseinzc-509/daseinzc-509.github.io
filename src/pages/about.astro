@@ -9,11 +9,11 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
 >
   <section class="section">
     <div class="container">
-      <div class="about-hero card">
+      <div class="about-hero card spotlight-card" data-reveal>
         <div class="about-avatar">
           <picture>
             <source srcset={SITE.avatar} type="image/webp" />
-            <img src={SITE.avatarFallback} alt={SITE.owner} width="160" height="160" />
+            <img src={SITE.avatarFallback} alt={SITE.owner} width="172" height="172" />
           </picture>
         </div>
         <div class="about-copy">
@@ -36,11 +36,14 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
 
       <!-- 能力矩阵 -->
       <div class="block">
-        <p class="section-eyebrow">Capabilities</p>
-        <h2 class="section-title">技能栈与工作方式</h2>
+        <div data-reveal>
+          <p class="section-eyebrow">Capabilities</p>
+          <h2 class="section-title">技能栈与工作方式</h2>
+        </div>
         <div class="skills-grid">
-          {SKILLS.map((group) => (
-            <div class="card skill-card">
+          {SKILLS.map((group, idx) => (
+            <div class="card card-interactive skill-card" data-reveal data-reveal-delay={String(idx + 1)}>
+              <span class="skill-idx">0{idx + 1}</span>
               <h3>{group.group}</h3>
               <p>{group.description}</p>
               <div class="skill-chips">
@@ -55,34 +58,41 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
 
       <!-- 经历时间线 -->
       <div class="block">
-        <p class="section-eyebrow">Experience &amp; Education</p>
-        <h2 class="section-title">教育背景与组织统筹</h2>
+        <div data-reveal>
+          <p class="section-eyebrow">Experience &amp; Education</p>
+          <h2 class="section-title">教育背景与组织统筹</h2>
+        </div>
         <div class="timeline">
-          {EXPERIENCE.map((item) => (
-            <div class="card timeline-card">
-              <div class="timeline-head">
-                <div>
-                  <h3>{item.org}</h3>
-                  <p class="timeline-role">{item.role}</p>
-                </div>
-                <span class="timeline-period">{item.period}</span>
+          {EXPERIENCE.map((item, idx) => (
+            <div class="timeline-row" data-reveal data-reveal-delay={String((idx % 3) + 1)}>
+              <div class="timeline-rail" aria-hidden="true">
+                <span class="timeline-node"></span>
               </div>
-              <p class="timeline-summary">{item.summary}</p>
-              <ul>
-                {item.highlights.map((h) => (
-                  <li>{h}</li>
-                ))}
-              </ul>
+              <div class="card spotlight-card timeline-card">
+                <div class="timeline-head">
+                  <div>
+                    <h3>{item.org}</h3>
+                    <p class="timeline-role">{item.role}</p>
+                  </div>
+                  <span class="timeline-period">{item.period}</span>
+                </div>
+                <p class="timeline-summary">{item.summary}</p>
+                <ul>
+                  {item.highlights.map((h) => (
+                    <li>{h}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
           ))}
         </div>
       </div>
 
       <!-- 致敬 2024 老站的小注脚 -->
-      <aside class="footnote card">
+      <aside class="footnote card spotlight-card" data-reveal>
         <span class="pill pill-purple">Old Blog Easter Egg · 2024.07</span>
         <p>
-          这个站点最早诞生于 2024 年夏天的 Hexo 博客——当时的自我介绍里写着“在校大学生（社科 QAQ），做个人网站主要是好玩，闲着没事会写一些东西”。两年过去，网站从纯笔记小站升级成了作品集与博客双核站，但“觉得好玩就动手把它做出来”的心气一直没变。
+          这个站点最早诞生于 2024 年夏天的 Hexo 博客——当时的自我介绍里写着“在校大学生（社科 QAQ），做个人网站主要是好玩，闲着没事会写一些东西”。网站从纯笔记小站升级了一下（可能是因为ai升级了），但觉得好玩就动手去做的想法一直没变。
         </p>
       </aside>
     </div>
@@ -91,21 +101,25 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
 
 <style>
   .about-hero {
-    padding: 32px;
+    padding: 34px;
     display: grid;
-    grid-template-columns: 168px 1fr;
-    gap: 28px;
+    grid-template-columns: 174px 1fr;
+    gap: 30px;
     align-items: center;
-    margin-bottom: 44px;
+    margin-bottom: 48px;
+    background:
+      radial-gradient(560px 260px at 100% 0%, rgba(56, 189, 248, 0.1), transparent 65%),
+      radial-gradient(460px 240px at 0% 100%, rgba(129, 140, 248, 0.08), transparent 65%),
+      var(--bg-elevated);
   }
 
   .about-avatar {
-    width: 168px;
-    height: 168px;
+    width: 174px;
+    height: 174px;
     border-radius: 24px;
     overflow: hidden;
     border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-md), 0 0 0 4px rgba(56, 189, 248, 0.08);
   }
 
   .about-avatar img {
@@ -116,14 +130,14 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
 
   .about-copy h1 {
     margin: 0 0 12px;
-    font-size: clamp(1.65rem, 2.8vw, 2.15rem);
+    font-size: clamp(1.68rem, 2.9vw, 2.22rem);
     letter-spacing: -0.025em;
   }
 
   .about-copy p {
     margin: 0 0 12px;
     color: var(--text-secondary);
-    line-height: 1.78;
+    line-height: 1.8;
   }
 
   .about-copy strong {
@@ -131,53 +145,105 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
   }
 
   .contact-row {
-    margin-top: 20px;
+    margin-top: 22px;
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
   }
 
   .block {
-    margin-bottom: 44px;
+    margin-bottom: 48px;
   }
 
   .skills-grid {
-    margin-top: 18px;
+    margin-top: 20px;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 18px;
   }
 
   .skill-card {
-    padding: 22px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .skill-idx {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
   }
 
   .skill-card h3 {
     margin: 0 0 8px;
-    font-size: 1.08rem;
+    font-size: 1.1rem;
+    letter-spacing: -0.015em;
   }
 
   .skill-card p {
-    margin: 0 0 14px;
+    margin: 0 0 16px;
     font-size: 0.88rem;
     color: var(--text-secondary);
+    line-height: 1.65;
   }
 
   .skill-chips {
+    margin-top: auto;
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
   }
 
+  /* Timeline */
   .timeline {
-    margin-top: 18px;
+    margin-top: 22px;
     display: flex;
     flex-direction: column;
+    gap: 18px;
+  }
+
+  .timeline-row {
+    display: grid;
+    grid-template-columns: 24px 1fr;
     gap: 16px;
+    align-items: stretch;
+  }
+
+  .timeline-rail {
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+
+  .timeline-rail::before {
+    content: "";
+    position: absolute;
+    top: 26px;
+    bottom: -24px;
+    width: 1px;
+    background: linear-gradient(180deg, var(--accent) 0%, var(--border) 100%);
+    opacity: 0.45;
+  }
+
+  .timeline-row:last-child .timeline-rail::before {
+    display: none;
+  }
+
+  .timeline-node {
+    margin-top: 24px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+    position: relative;
+    z-index: 1;
   }
 
   .timeline-card {
-    padding: 22px 26px;
+    padding: 24px 26px;
   }
 
   .timeline-head {
@@ -191,11 +257,12 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
 
   .timeline-head h3 {
     margin: 0;
-    font-size: 1.15rem;
+    font-size: 1.16rem;
+    letter-spacing: -0.015em;
   }
 
   .timeline-role {
-    margin: 3px 0 0;
+    margin: 4px 0 0;
     font-size: 0.92rem;
     font-weight: 600;
     color: var(--accent);
@@ -203,14 +270,19 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
 
   .timeline-period {
     font-family: var(--font-mono);
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     color: var(--text-muted);
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
   }
 
   .timeline-summary {
-    margin: 8px 0 10px;
+    margin: 10px 0 12px;
     color: var(--text-secondary);
     font-size: 0.94rem;
+    line-height: 1.7;
   }
 
   .timeline-card ul {
@@ -218,23 +290,29 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
     padding-left: 1.2em;
     color: var(--text-secondary);
     font-size: 0.91rem;
-    line-height: 1.72;
+    line-height: 1.74;
   }
 
   .timeline-card li {
-    margin-bottom: 5px;
+    margin-bottom: 6px;
+  }
+
+  .timeline-card li:last-child {
+    margin-bottom: 0;
   }
 
   .footnote {
-    padding: 22px 26px;
-    background: var(--bg-subtle);
+    padding: 24px 28px;
+    background:
+      radial-gradient(460px 220px at 100% 0%, var(--accent-2-soft), transparent 70%),
+      var(--bg-elevated);
   }
 
   .footnote p {
-    margin: 10px 0 0;
+    margin: 12px 0 0;
     font-size: 0.92rem;
     color: var(--text-secondary);
-    line-height: 1.75;
+    line-height: 1.78;
   }
 
   @media (max-width: 880px) {
@@ -244,12 +322,24 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
     }
 
     .about-avatar {
-      width: 112px;
-      height: 112px;
+      width: 118px;
+      height: 118px;
     }
 
     .skills-grid {
       grid-template-columns: 1fr;
+    }
+
+    .timeline-row {
+      grid-template-columns: 1fr;
+    }
+
+    .timeline-rail {
+      display: none;
+    }
+
+    .timeline-card {
+      padding: 20px;
     }
   }
 </style>

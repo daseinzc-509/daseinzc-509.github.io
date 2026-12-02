@@ -8,27 +8,33 @@ const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
 );
 
 const categoryCounts = new Map<string, number>();
+const yearCounts = new Map<string, number>();
 for (const p of posts) {
   categoryCounts.set(p.data.category, (categoryCounts.get(p.data.category) ?? 0) + 1);
+  const year = String(p.data.pubDate.getFullYear());
+  yearCounts.set(year, (yearCounts.get(year) ?? 0) + 1);
 }
 const categories = Array.from(categoryCounts.entries());
+const years = Array.from(yearCounts.entries()).sort((a, b) => Number(b[0]) - Number(a[0]));
+const maxYearCount = Math.max(1, ...years.map(([, count]) => count));
+const yearSpan =
+  years.length > 1 ? `${years[years.length - 1][0]}–${years[0][0]}` : years[0]?.[0] ?? '2026';
 
 const formatDate = (date: Date) => date.toISOString().slice(0, 10);
 ---
 
 <BaseLayout
   title={`博客与归档 · ${SITE.brand}`}
-  description="甄城（Daseinzc）的全部博客文章：开源项目发布、社会心理学、社会学笔记、量化编程与计算机网络。"
+  description="甄城（Daseinzc）的全部博客文章：计算社会科学实证论文、AI 实践、开源发布、游戏评测、社会学笔记与量化编程。"
 >
   <section class="section">
     <div class="container">
-      <div class="blog-head">
+      <div class="blog-head" data-reveal>
         <div>
-          <p class="section-eyebrow">Blog &amp; Notes</p>
+          <p class="section-eyebrow">Blog &amp; Archive · {yearSpan}</p>
           <h1 class="page-title">全部文章（{posts.length}）</h1>
           <p class="section-desc">
-            完整迁移自原博客的 {posts.length} 篇历史沉淀，支持即时关键词检索与分类筛选。后续新文章只需在
-            <code>src/content/posts/</code> 新增 Markdown 即可自动发布。
+            横跨 {yearSpan} 年的 {posts.length} 篇学术论文、技术笔记与学习沉淀，支持年份时间轴、分类胶囊与即时关键词联动筛选。
           </p>
         </div>
 
@@ -40,51 +46,94 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
           <input
             id="blog-search"
             type="search"
-            placeholder="搜索标题、摘要、标签（如 HSGUI、Stata、社会心理学）..."
+            placeholder="搜索标题、摘要、标签（如 小红书、BERTopic、Python）..."
             autocomplete="off"
           />
         </div>
       </div>
 
-      <div class="filter-bar" role="tablist" aria-label="文章分类筛选">
-        <button type="button" class="filter-chip active" data-cat="ALL">
-          全部 <span>{posts.length}</span>
+      <!-- 年度发文统计胶囊 / 时间轴筛选 -->
+      <div class="timeline-panel card spotlight-card" data-reveal>
+        <div class="timeline-panel-head">
+          <span class="timeline-label">年度发文脉络</span>
+          <span class="timeline-span">{yearSpan} · 共 {posts.length} 篇</span>
+        </div>
+        <div class="year-strip" role="group" aria-label="按年份筛选文章">
+          <button type="button" class="year-pill active" data-year="ALL" aria-pressed="true">
+            <div class="year-pill-top">
+              <span class="year-name">全部年份</span>
+              <span class="year-count">{posts.length} 篇</span>
+            </div>
+            <div class="year-bar-track">
+              <span class="year-bar-fill" style="width: 100%"></span>
+            </div>
+          </button>
+
+          {years.map(([year, count]) => {
+            const pct = Math.max(16, Math.round((count / maxYearCount) * 100));
+            return (
+              <button type="button" class="year-pill" data-year={year} aria-pressed="false">
+                <div class="year-pill-top">
+                  <span class="year-name">{year}</span>
+                  <span class="year-count">{count} 篇</span>
+                </div>
+                <div class="year-bar-track">
+                  <span class="year-bar-fill" style={`width: ${pct}%`}></span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- 分类胶囊筛选 -->
+      <div class="filter-bar" role="tablist" aria-label="文章分类筛选" data-reveal>
+        <button type="button" class="filter-chip active" data-cat="ALL" aria-pressed="true">
+          全部分类 <span>{posts.length}</span>
         </button>
         {categories.map(([cat, count]) => (
-          <button type="button" class="filter-chip" data-cat={cat}>
+          <button type="button" class="filter-chip" data-cat={cat} aria-pressed="false">
             {cat} <span>{count}</span>
           </button>
         ))}
       </div>
 
-      <p id="result-hint" class="result-hint" hidden></p>
+      <div id="result-bar" class="result-bar" hidden>
+        <p id="result-hint" class="result-hint"></p>
+        <button type="button" id="reset-filters" class="reset-btn">重置全部筛选</button>
+      </div>
 
-      <div id="post-list" class="archive-list">
-        {posts.map((post) => (
-          <a
-            href={`/blog/${post.id}/`}
-            class="card card-interactive archive-card"
-            data-cat={post.data.category}
-            data-search={`${post.data.title} ${post.data.summary} ${post.data.category} ${post.data.tags.join(' ')}`.toLowerCase()}
-          >
-            <div class="archive-main">
-              <div class="archive-meta">
-                <time datetime={formatDate(post.data.pubDate)}>{formatDate(post.data.pubDate)}</time>
-                <span class="pill pill-accent">{post.data.category}</span>
-                {post.data.tags.map((tag) => (
-                  <span class="tag-text">#{tag}</span>
-                ))}
+      <div id="post-list" class="archive-list" data-reveal>
+        {posts.map((post) => {
+          const year = String(post.data.pubDate.getFullYear());
+          return (
+            <a
+              href={`/blog/${post.id}/`}
+              class="card card-interactive archive-card"
+              data-year={year}
+              data-cat={post.data.category}
+              data-search={`${post.data.title} ${post.data.summary} ${post.data.category} ${year} ${post.data.tags.join(' ')}`.toLowerCase()}
+            >
+              <div class="archive-main">
+                <div class="archive-meta">
+                  <time datetime={formatDate(post.data.pubDate)}>{formatDate(post.data.pubDate)}</time>
+                  <span class="pill pill-accent">{post.data.category}</span>
+                  {post.data.featured && <span class="pill pill-teal">精选</span>}
+                  {post.data.tags.map((tag) => (
+                    <span class="tag-text">#{tag}</span>
+                  ))}
+                </div>
+                <h2 class="archive-title">{post.data.title}</h2>
+                <p class="archive-summary">{post.data.summary}</p>
               </div>
-              <h2 class="archive-title">{post.data.title}</h2>
-              <p class="archive-summary">{post.data.summary}</p>
-            </div>
-            {post.data.cover && (
-              <div class="archive-thumb">
-                <img src={post.data.cover} alt={post.data.title} loading="lazy" />
-              </div>
-            )}
-          </a>
-        ))}
+              {post.data.cover && (
+                <div class="archive-thumb">
+                  <img src={post.data.cover} alt={post.data.title} loading="lazy" />
+                </div>
+              )}
+            </a>
+          );
+        })}
       </div>
     </div>
   </section>
@@ -93,41 +142,91 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
 <script is:inline>
   (() => {
     const searchInput = document.getElementById('blog-search');
+    const yearPills = Array.from(document.querySelectorAll('.year-pill'));
     const chips = Array.from(document.querySelectorAll('.filter-chip'));
     const cards = Array.from(document.querySelectorAll('.archive-card'));
+    const resultBar = document.getElementById('result-bar');
     const hint = document.getElementById('result-hint');
+    const resetBtn = document.getElementById('reset-filters');
+
+    let activeYear = 'ALL';
     let activeCat = 'ALL';
 
     function applyFilters() {
       const q = (searchInput?.value || '').trim().toLowerCase();
       let visible = 0;
+
       for (const card of cards) {
+        const yearOk = activeYear === 'ALL' || card.dataset.year === activeYear;
         const catOk = activeCat === 'ALL' || card.dataset.cat === activeCat;
         const textOk = !q || (card.dataset.search || '').includes(q);
-        const show = catOk && textOk;
+        const show = yearOk && catOk && textOk;
         card.hidden = !show;
         if (show) visible += 1;
       }
-      if (hint) {
-        if (q || activeCat !== 'ALL') {
-          hint.hidden = false;
-          hint.textContent = visible > 0 ? `找到 ${visible} 篇匹配文章` : '没有找到匹配的文章，试试换个关键词？';
+
+      const hasFilter = Boolean(q || activeYear !== 'ALL' || activeCat !== 'ALL');
+      if (resultBar && hint) {
+        if (hasFilter) {
+          resultBar.hidden = false;
+          const parts = [];
+          if (activeYear !== 'ALL') parts.push(`${activeYear} 年`);
+          if (activeCat !== 'ALL') parts.push(activeCat);
+          if (q) parts.push(`“${searchInput.value.trim()}”`);
+          hint.textContent =
+            visible > 0
+              ? `筛选条件（${parts.join(' · ')}）：共找到 ${visible} 篇文章`
+              : `筛选条件（${parts.join(' · ')}）下暂无匹配文章`;
         } else {
-          hint.hidden = true;
+          resultBar.hidden = true;
         }
       }
     }
 
+    yearPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        yearPills.forEach((p) => {
+          p.classList.remove('active');
+          p.setAttribute('aria-pressed', 'false');
+        });
+        pill.classList.add('active');
+        pill.setAttribute('aria-pressed', 'true');
+        activeYear = pill.dataset.year || 'ALL';
+        applyFilters();
+      });
+    });
+
     chips.forEach((chip) => {
       chip.addEventListener('click', () => {
-        chips.forEach((c) => c.classList.remove('active'));
+        chips.forEach((c) => {
+          c.classList.remove('active');
+          c.setAttribute('aria-pressed', 'false');
+        });
         chip.classList.add('active');
+        chip.setAttribute('aria-pressed', 'true');
         activeCat = chip.dataset.cat || 'ALL';
         applyFilters();
       });
     });
 
     searchInput?.addEventListener('input', applyFilters);
+
+    resetBtn?.addEventListener('click', () => {
+      activeYear = 'ALL';
+      activeCat = 'ALL';
+      if (searchInput) searchInput.value = '';
+      yearPills.forEach((p) => {
+        const isAll = p.dataset.year === 'ALL';
+        p.classList.toggle('active', isAll);
+        p.setAttribute('aria-pressed', String(isAll));
+      });
+      chips.forEach((c) => {
+        const isAll = c.dataset.cat === 'ALL';
+        c.classList.toggle('active', isAll);
+        c.setAttribute('aria-pressed', String(isAll));
+      });
+      applyFilters();
+    });
   })();
 </script>
 
@@ -143,7 +242,7 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
 
   .page-title {
     margin: 0;
-    font-size: clamp(1.8rem, 3vw, 2.35rem);
+    font-size: clamp(1.85rem, 3.1vw, 2.45rem);
     letter-spacing: -0.03em;
   }
 
@@ -151,14 +250,16 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 0 14px;
+    padding: 0 15px;
     height: 44px;
-    width: min(100%, 380px);
+    width: min(100%, 390px);
     border-radius: var(--radius-full);
     background: var(--bg-elevated);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border-strong);
     color: var(--text-muted);
-    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
   }
 
   .search-box:focus-within {
@@ -177,6 +278,119 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
     font-family: inherit;
   }
 
+  .search-box input::placeholder {
+    color: var(--text-muted);
+  }
+
+  /* Timeline Panel */
+  .timeline-panel {
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+
+  .timeline-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .timeline-label {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .timeline-span {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .year-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  .year-pill {
+    text-align: left;
+    padding: 11px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, color 0.2s ease;
+  }
+
+  .year-pill:hover {
+    border-color: var(--spotlight-border);
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+
+  .year-pill.active {
+    background: var(--accent-soft);
+    border-color: rgba(56, 189, 248, 0.45);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.18);
+  }
+
+  .year-pill-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .year-name {
+    font-family: var(--font-mono);
+    font-size: 0.96rem;
+    font-weight: 700;
+  }
+
+  .year-pill.active .year-name {
+    color: var(--accent);
+  }
+
+  .year-count {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .year-bar-track {
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+
+  :global(html[data-theme="light"]) .year-bar-track {
+    background: rgba(15, 23, 42, 0.08);
+  }
+
+  .year-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+    opacity: 0.65;
+    transition: opacity 0.2s ease;
+  }
+
+  .year-pill.active .year-bar-fill {
+    opacity: 1;
+  }
+
+  /* Category Filter Bar */
   .filter-bar {
     display: flex;
     flex-wrap: wrap;
@@ -193,15 +407,15 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
     border: 1px solid var(--border);
     background: var(--bg-elevated);
     color: var(--text-secondary);
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     font-weight: 600;
     transition: all 0.18s ease;
   }
 
   .filter-chip span {
     font-family: var(--font-mono);
-    font-size: 0.76rem;
-    opacity: 0.7;
+    font-size: 0.75rem;
+    opacity: 0.75;
   }
 
   .filter-chip:hover {
@@ -210,19 +424,53 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
   }
 
   .filter-chip.active {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 100%);
+    border-color: transparent;
+    color: #061018;
+  }
+
+  :global(html[data-theme="light"]) .filter-chip.active {
+    background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
     color: #ffffff;
   }
 
-  :global(html[data-theme="dark"]) .filter-chip.active {
-    color: #091316;
+  .result-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+  }
+
+  .result-bar[hidden] {
+    display: none;
   }
 
   .result-hint {
-    margin: 0 0 14px;
-    font-size: 0.88rem;
-    color: var(--text-muted);
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+  }
+
+  .reset-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+
+  .reset-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
   }
 
   .archive-list {
@@ -232,7 +480,7 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
   }
 
   .archive-card {
-    padding: 20px 24px;
+    padding: 21px 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -252,18 +500,18 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     margin-bottom: 8px;
   }
 
   .archive-meta time {
     font-family: var(--font-mono);
-    font-size: 0.82rem;
+    font-size: 0.81rem;
     color: var(--text-muted);
   }
 
   .tag-text {
-    font-size: 0.8rem;
+    font-size: 0.79rem;
     color: var(--text-muted);
   }
 
@@ -278,11 +526,11 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
     margin: 0;
     font-size: 0.9rem;
     color: var(--text-secondary);
-    line-height: 1.65;
+    line-height: 1.66;
   }
 
   .archive-thumb {
-    width: 164px;
+    width: 172px;
     aspect-ratio: 16 / 10;
     border-radius: var(--radius-sm);
     overflow: hidden;
@@ -295,9 +543,18 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .archive-card:hover .archive-thumb img {
+    transform: scale(1.04);
   }
 
   @media (max-width: 680px) {
+    .year-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
     .archive-card {
       flex-direction: column;
       align-items: stretch;

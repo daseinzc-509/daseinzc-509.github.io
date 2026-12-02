@@ -76,7 +76,12 @@ export const PROJECTS: ProjectItem[] = [
       '独立完成完整实证研究报告，并以补充模型核对统计结论边界',
     ],
     stack: ['Python', 'SentenceTransformer', 'BERTopic', 'Multinomial Logit', 'Multilevel Model'],
-    links: [],
+    links: [
+      {
+        label: '阅读完整实证论文',
+        href: '/blog/xiaohongshu-algorithmic-visibility-differentiation/',
+      },
+    ],
   },
   {
     id: 'hsgui',
