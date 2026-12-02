@@ -1,0 +1,261 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/profile';
+import { PROJECTS } from '../data/projects';
+---
+
+<BaseLayout
+  title={`作品集 · ${SITE.brand}`}
+  description="甄城（Daseinzc）的开源软件、计算社会科学量化研究、效率工具与田野调查精选作品集。"
+>
+  <section class="section">
+    <div class="container">
+      <div class="page-head">
+        <p class="section-eyebrow">Portfolio</p>
+        <h1 class="page-title">作品集与研究项目</h1>
+        <p class="section-desc">
+          聚焦四类真实产出：AI 协作与可审计研究工具、计算社会科学实证分析、高频工作流自动化软件，以及一手乡村田野调查。
+        </p>
+      </div>
+
+      <div class="detail-list">
+        {PROJECTS.map((proj, idx) => (
+          <article id={proj.id} class="card project-detail">
+            <div class="detail-head">
+              <div class="detail-title-group">
+                {proj.logo && (
+                  <img src={proj.logo} alt={proj.title} class="detail-logo" width="52" height="52" />
+                )}
+                <div>
+                  <div class="meta-bar">
+                    <span class="index-num">0{idx + 1}</span>
+                    <span class="pill pill-accent">{proj.category}</span>
+                    <span class="pill">{proj.status}</span>
+                    <span class="period">{proj.period}</span>
+                  </div>
+                  <h2>{proj.title}</h2>
+                  <p class="subtitle">{proj.subtitle}</p>
+                </div>
+              </div>
+              {proj.links.length > 0 && (
+                <div class="detail-actions">
+                  {proj.links.map((lk) => (
+                    <a
+                      href={lk.href}
+                      target={lk.external ? '_blank' : undefined}
+                      rel={lk.external ? 'noopener noreferrer' : undefined}
+                      class="btn btn-secondary btn-sm"
+                    >
+                      {lk.label} {lk.external ? '↗' : '→'}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {proj.image && (
+              <div class="detail-media">
+                <img src={proj.image} alt={`${proj.title} 界面预览`} loading="lazy" />
+              </div>
+            )}
+
+            <div class="detail-columns">
+              <div class="detail-block">
+                <h3>问题背景</h3>
+                <p>{proj.problem}</p>
+                <div class="stack-wrap">
+                  {proj.stack.map((tech) => (
+                    <span class="tech-chip">{tech}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div class="detail-block">
+                <h3>核心设计与执行</h3>
+                <ul>
+                  {proj.approach.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="detail-block">
+                <h3>阶段结果与验收</h3>
+                <ul>
+                  {proj.outcomes.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    margin-bottom: 34px;
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    letter-spacing: -0.03em;
+  }
+
+  .detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .project-detail {
+    padding: 28px;
+  }
+
+  .detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+
+  .detail-title-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .detail-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .index-num {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .period {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .detail-head h2 {
+    margin: 0;
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    margin: 4px 0 0;
+    color: var(--text-secondary);
+    font-size: 0.94rem;
+  }
+
+  .detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .btn-sm {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+  }
+
+  .detail-media {
+    margin-bottom: 22px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+  }
+
+  .detail-media img {
+    width: 100%;
+    max-height: 440px;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  .detail-columns {
+    display: grid;
+    grid-template-columns: 0.95fr 1.2fr 1fr;
+    gap: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .detail-block h3 {
+    margin: 0 0 10px;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .detail-block p {
+    margin: 0 0 14px;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  .detail-block ul {
+    margin: 0;
+    padding-left: 1.15em;
+    font-size: 0.91rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  .detail-block li {
+    margin-bottom: 8px;
+  }
+
+  .stack-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tech-chip {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 900px) {
+    .project-detail {
+      padding: 20px;
+    }
+
+    .detail-columns {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

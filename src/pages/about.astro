@@ -1,0 +1,255 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
+---
+
+<BaseLayout
+  title={`关于我 · ${SITE.brand}`}
+  description="关于甄城（Daseinzc）：华中科技大学社会学本科生、计算社会科学探索者、AI 协作桌面软件作者与游戏深度玩家。"
+>
+  <section class="section">
+    <div class="container">
+      <div class="about-hero card">
+        <div class="about-avatar">
+          <picture>
+            <source srcset={SITE.avatar} type="image/webp" />
+            <img src={SITE.avatarFallback} alt={SITE.owner} width="160" height="160" />
+          </picture>
+        </div>
+        <div class="about-copy">
+          <p class="section-eyebrow">About Me</p>
+          <h1>你好，我是甄城（Daseinzc）</h1>
+          <p>
+            华中科技大学社会学院 2027 届本科生（已获推免资格）。我喜欢站在<strong>社会科学方法论</strong>与<strong>AI 软件工程实践</strong>的交界处：既习惯用统计模型和田野访谈拆解真实人的行为，也喜欢借力 AI Coding Agent 把脑海里的工具真正打包发布、放到真机上跑通。
+          </p>
+          <p>
+            同时我也是一名跨品类重度游戏玩家（Steam 库 132 款），目前对 <strong>AI 辅助项目管理、大模型评测与游戏体验分析</strong> 方向充满兴趣，期待在上海参与长期实习与高密度实践。
+          </p>
+          <div class="contact-row">
+            <a href={`mailto:${SITE.email}`} class="btn btn-primary">发邮件联系：{SITE.email}</a>
+            <a href={SITE.github} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              GitHub · @{SITE.handle} ↗
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 能力矩阵 -->
+      <div class="block">
+        <p class="section-eyebrow">Capabilities</p>
+        <h2 class="section-title">技能栈与工作方式</h2>
+        <div class="skills-grid">
+          {SKILLS.map((group) => (
+            <div class="card skill-card">
+              <h3>{group.group}</h3>
+              <p>{group.description}</p>
+              <div class="skill-chips">
+                {group.items.map((item) => (
+                  <span class="pill">{item}</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- 经历时间线 -->
+      <div class="block">
+        <p class="section-eyebrow">Experience &amp; Education</p>
+        <h2 class="section-title">教育背景与组织统筹</h2>
+        <div class="timeline">
+          {EXPERIENCE.map((item) => (
+            <div class="card timeline-card">
+              <div class="timeline-head">
+                <div>
+                  <h3>{item.org}</h3>
+                  <p class="timeline-role">{item.role}</p>
+                </div>
+                <span class="timeline-period">{item.period}</span>
+              </div>
+              <p class="timeline-summary">{item.summary}</p>
+              <ul>
+                {item.highlights.map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- 致敬 2024 老站的小注脚 -->
+      <aside class="footnote card">
+        <span class="pill pill-purple">Old Blog Easter Egg · 2024.07</span>
+        <p>
+          这个站点最早诞生于 2024 年夏天的 Hexo 博客——当时的自我介绍里写着“在校大学生（社科 QAQ），做个人网站主要是好玩，闲着没事会写一些东西”。两年过去，网站从纯笔记小站升级成了作品集与博客双核站，但“觉得好玩就动手把它做出来”的心气一直没变。
+        </p>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-hero {
+    padding: 32px;
+    display: grid;
+    grid-template-columns: 168px 1fr;
+    gap: 28px;
+    align-items: center;
+    margin-bottom: 44px;
+  }
+
+  .about-avatar {
+    width: 168px;
+    height: 168px;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .about-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .about-copy h1 {
+    margin: 0 0 12px;
+    font-size: clamp(1.65rem, 2.8vw, 2.15rem);
+    letter-spacing: -0.025em;
+  }
+
+  .about-copy p {
+    margin: 0 0 12px;
+    color: var(--text-secondary);
+    line-height: 1.78;
+  }
+
+  .about-copy strong {
+    color: var(--text);
+  }
+
+  .contact-row {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .block {
+    margin-bottom: 44px;
+  }
+
+  .skills-grid {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .skill-card {
+    padding: 22px;
+  }
+
+  .skill-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.08rem;
+  }
+
+  .skill-card p {
+    margin: 0 0 14px;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+
+  .skill-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .timeline {
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .timeline-card {
+    padding: 22px 26px;
+  }
+
+  .timeline-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .timeline-head h3 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .timeline-role {
+    margin: 3px 0 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .timeline-period {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .timeline-summary {
+    margin: 8px 0 10px;
+    color: var(--text-secondary);
+    font-size: 0.94rem;
+  }
+
+  .timeline-card ul {
+    margin: 0;
+    padding-left: 1.2em;
+    color: var(--text-secondary);
+    font-size: 0.91rem;
+    line-height: 1.72;
+  }
+
+  .timeline-card li {
+    margin-bottom: 5px;
+  }
+
+  .footnote {
+    padding: 22px 26px;
+    background: var(--bg-subtle);
+  }
+
+  .footnote p {
+    margin: 10px 0 0;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    line-height: 1.75;
+  }
+
+  @media (max-width: 880px) {
+    .about-hero {
+      grid-template-columns: 1fr;
+      padding: 24px;
+    }
+
+    .about-avatar {
+      width: 112px;
+      height: 112px;
+    }
+
+    .skills-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
