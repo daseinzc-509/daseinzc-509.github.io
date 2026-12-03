@@ -31,29 +31,30 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
     <div class="container">
       <div class="blog-head" data-reveal>
         <div>
-          <p class="section-eyebrow">Blog &amp; Archive · {yearSpan}</p>
+          <p class="section-eyebrow">Blog &amp; Archive</p>
           <h1 class="page-title">全部文章（{posts.length}）</h1>
           <p class="section-desc">
-            横跨 {yearSpan} 年的 {posts.length} 篇学术论文、技术笔记与学习沉淀，支持年份时间轴、分类胶囊与即时关键词联动筛选。
+            横跨 {yearSpan} 年的 {posts.length} 篇学术论文、技术笔记与学习沉淀，支持年份时间轴、分类芯片与关键词三向联动筛选。
           </p>
         </div>
 
+        <!-- M3 Full-Pill Search Bar -->
         <div class="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="11" cy="11" r="8"></circle>
             <path d="m21 21-4.3-4.3"></path>
           </svg>
           <input
             id="blog-search"
             type="search"
-            placeholder="搜索标题、摘要、标签（如 小红书、BERTopic、Python）..."
+            placeholder="搜索标题、摘要或标签（如 小红书、BERTopic、Python）..."
             autocomplete="off"
           />
         </div>
       </div>
 
-      <!-- 年度发文统计胶囊 / 时间轴筛选 -->
-      <div class="timeline-panel card spotlight-card" data-reveal>
+      <!-- 年度发文统计面板（实色 Tonal Low 容器） -->
+      <div class="timeline-panel card card-low" data-reveal>
         <div class="timeline-panel-head">
           <span class="timeline-label">年度发文脉络</span>
           <span class="timeline-span">{yearSpan} · 共 {posts.length} 篇</span>
@@ -86,14 +87,22 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
         </div>
       </div>
 
-      <!-- 分类胶囊筛选 -->
+      <!-- M3 Expressive Filter Chips（未选 12px 圆角矩形 -> 选中变形为 999px 全胶囊 + 勾选态） -->
       <div class="filter-bar" role="tablist" aria-label="文章分类筛选" data-reveal>
         <button type="button" class="filter-chip active" data-cat="ALL" aria-pressed="true">
-          全部分类 <span>{posts.length}</span>
+          <svg class="chip-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>全部分类</span>
+          <span class="chip-count">{posts.length}</span>
         </button>
         {categories.map(([cat, count]) => (
           <button type="button" class="filter-chip" data-cat={cat} aria-pressed="false">
-            {cat} <span>{count}</span>
+            <svg class="chip-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>{cat}</span>
+            <span class="chip-count">{count}</span>
           </button>
         ))}
       </div>
@@ -118,7 +127,7 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
                 <div class="archive-meta">
                   <time datetime={formatDate(post.data.pubDate)}>{formatDate(post.data.pubDate)}</time>
                   <span class="pill pill-accent">{post.data.category}</span>
-                  {post.data.featured && <span class="pill pill-teal">精选</span>}
+                  {post.data.featured && <span class="pill pill-tertiary">精选</span>}
                   {post.data.tags.map((tag) => (
                     <span class="tag-text">#{tag}</span>
                   ))}
@@ -165,20 +174,18 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
         if (show) visible += 1;
       }
 
-      const hasFilter = Boolean(q || activeYear !== 'ALL' || activeCat !== 'ALL');
+      const isFiltered = Boolean(q || activeYear !== 'ALL' || activeCat !== 'ALL');
       if (resultBar && hint) {
-        if (hasFilter) {
-          resultBar.hidden = false;
-          const parts = [];
-          if (activeYear !== 'ALL') parts.push(`${activeYear} 年`);
-          if (activeCat !== 'ALL') parts.push(activeCat);
-          if (q) parts.push(`“${searchInput.value.trim()}”`);
+        resultBar.hidden = !isFiltered;
+        if (isFiltered) {
+          const scope = [];
+          if (activeYear !== 'ALL') scope.push(`${activeYear} 年`);
+          if (activeCat !== 'ALL') scope.push(`分类「${activeCat}」`);
+          if (q) scope.push(`关键词「${q}」`);
           hint.textContent =
             visible > 0
-              ? `筛选条件（${parts.join(' · ')}）：共找到 ${visible} 篇文章`
-              : `筛选条件（${parts.join(' · ')}）下暂无匹配文章`;
-        } else {
-          resultBar.hidden = true;
+              ? `${scope.join(' · ')}：共匹配 ${visible} 篇文章`
+              : `${scope.join(' · ')}下暂无匹配文章，试试放宽筛选条件？`;
         }
       }
     }
@@ -209,8 +216,6 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
       });
     });
 
-    searchInput?.addEventListener('input', applyFilters);
-
     resetBtn?.addEventListener('click', () => {
       activeYear = 'ALL';
       activeCat = 'ALL';
@@ -227,6 +232,8 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
       });
       applyFilters();
     });
+
+    searchInput?.addEventListener('input', applyFilters);
   })();
 </script>
 
@@ -236,55 +243,54 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 20px;
-    margin-bottom: 24px;
+    gap: 22px;
+    margin-bottom: 26px;
   }
 
   .page-title {
     margin: 0;
-    font-size: clamp(1.85rem, 3.1vw, 2.45rem);
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 3.2vw, 2.5rem);
     letter-spacing: -0.03em;
   }
 
+  /* M3 Full-Pill Search Bar */
   .search-box {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 0 15px;
-    height: 44px;
-    width: min(100%, 390px);
+    gap: 12px;
+    padding: 0 20px;
+    height: 52px;
+    width: min(100%, 420px);
     border-radius: var(--radius-full);
-    background: var(--bg-elevated);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--border-strong);
-    color: var(--text-muted);
-    transition: border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+    background: var(--md-surface-high);
+    color: var(--md-on-surface-variant);
+    transition: background-color 220ms var(--ease-emphasized), box-shadow 220ms var(--ease-emphasized);
   }
 
   .search-box:focus-within {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
-    color: var(--accent);
+    background: var(--md-surface-highest);
+    box-shadow: inset 0 0 0 2px var(--md-primary);
+    color: var(--md-primary);
   }
 
   .search-box input {
     border: none;
     outline: none;
     background: transparent;
-    color: var(--text);
+    color: var(--md-on-surface);
     width: 100%;
-    font-size: 0.9rem;
+    font-size: 0.93rem;
     font-family: inherit;
   }
 
   .search-box input::placeholder {
-    color: var(--text-muted);
+    color: var(--md-on-surface-muted);
   }
 
   /* Timeline Panel */
   .timeline-panel {
-    padding: 18px 20px;
+    padding: 20px 22px;
     margin-bottom: 18px;
   }
 
@@ -293,22 +299,20 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
 
   .timeline-label {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--md-on-surface);
   }
 
   .timeline-span {
     font-family: var(--font-mono);
     font-size: 0.78rem;
-    color: var(--text-muted);
+    color: var(--md-on-surface-muted);
   }
 
   .year-strip {
@@ -318,29 +322,32 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
   }
 
   .year-pill {
-    text-align: left;
-    padding: 11px 14px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
-    background: var(--bg-subtle);
-    color: var(--text-secondary);
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, color 0.2s ease;
+    gap: 10px;
+    padding: 13px 16px;
+    border-radius: var(--radius-md);
+    border: none;
+    background: var(--md-surface-container);
+    color: var(--md-on-surface-variant);
+    text-align: left;
+    transition:
+      background-color 220ms var(--ease-emphasized),
+      color 220ms var(--ease-emphasized),
+      border-radius 280ms var(--ease-spring);
   }
 
   .year-pill:hover {
-    border-color: var(--spotlight-border);
-    color: var(--text);
-    transform: translateY(-1px);
+    background: var(--md-surface-high);
+    color: var(--md-on-surface);
   }
 
   .year-pill.active {
-    background: var(--accent-soft);
-    border-color: rgba(56, 189, 248, 0.45);
-    color: var(--text);
-    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.18);
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+    border-radius: var(--radius-lg);
   }
 
   .year-pill-top {
@@ -351,87 +358,89 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
   }
 
   .year-name {
-    font-family: var(--font-mono);
-    font-size: 0.96rem;
+    font-family: var(--font-display);
+    font-size: 0.94rem;
     font-weight: 700;
-  }
-
-  .year-pill.active .year-name {
-    color: var(--accent);
   }
 
   .year-count {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--text-muted);
+    font-size: 0.76rem;
+    opacity: 0.8;
   }
 
   .year-bar-track {
     height: 4px;
     border-radius: var(--radius-full);
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--md-outline-variant);
     overflow: hidden;
-  }
-
-  :global(html[data-theme="light"]) .year-bar-track {
-    background: rgba(15, 23, 42, 0.08);
   }
 
   .year-bar-fill {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+    background: var(--md-primary);
     opacity: 0.65;
-    transition: opacity 0.2s ease;
+    transition: opacity 220ms var(--ease-emphasized);
   }
 
   .year-pill.active .year-bar-fill {
     opacity: 1;
   }
 
-  /* Category Filter Bar */
+  /* M3 Expressive Filter Chips (Shape Morphing: 12px -> 999px) */
   .filter-bar {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
   }
 
   .filter-chip {
+    position: relative;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--border);
-    background: var(--bg-elevated);
-    color: var(--text-secondary);
-    font-size: 0.85rem;
+    gap: 7px;
+    padding: 8px 15px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--md-outline-variant);
+    background: transparent;
+    color: var(--md-on-surface-variant);
+    font-size: 0.86rem;
     font-weight: 600;
-    transition: all 0.18s ease;
+    transition:
+      background-color 220ms var(--ease-emphasized),
+      color 220ms var(--ease-emphasized),
+      border-color 220ms var(--ease-emphasized),
+      border-radius 280ms var(--ease-spring);
   }
 
-  .filter-chip span {
+  .chip-check {
+    display: none;
+  }
+
+  .chip-count {
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    opacity: 0.75;
+    opacity: 0.72;
   }
 
   .filter-chip:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    background: var(--md-state-hover);
+    color: var(--md-on-surface);
   }
 
   .filter-chip.active {
-    background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 100%);
+    background: var(--md-secondary-container);
     border-color: transparent;
-    color: #061018;
+    color: var(--md-on-secondary-container);
+    border-radius: var(--radius-full);
   }
 
-  :global(html[data-theme="light"]) .filter-chip.active {
-    background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
-    color: #ffffff;
+  .filter-chip.active .chip-check {
+    display: inline-block;
   }
 
   .result-bar {
@@ -441,10 +450,9 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 16px;
-    padding: 10px 16px;
+    padding: 12px 18px;
     border-radius: var(--radius-md);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
+    background: var(--md-surface-low);
   }
 
   .result-bar[hidden] {
@@ -453,24 +461,24 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
 
   .result-hint {
     margin: 0;
-    font-size: 0.86rem;
-    color: var(--text-secondary);
+    font-size: 0.88rem;
+    color: var(--md-on-surface-variant);
   }
 
   .reset-btn {
-    border: 1px solid var(--border-strong);
-    background: var(--bg-elevated);
-    color: var(--accent);
-    font-size: 0.8rem;
+    border: none;
+    background: var(--md-surface-high);
+    color: var(--md-primary);
+    font-size: 0.82rem;
     font-weight: 600;
-    padding: 4px 12px;
+    padding: 6px 14px;
     border-radius: var(--radius-full);
-    transition: background 0.16s ease, border-color 0.16s ease;
+    transition: background-color 180ms var(--ease-emphasized);
   }
 
   .reset-btn:hover {
-    border-color: var(--accent);
-    background: var(--accent-soft);
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
   }
 
   .archive-list {
@@ -480,11 +488,11 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
   }
 
   .archive-card {
-    padding: 21px 24px;
+    padding: 24px 28px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 22px;
+    gap: 24px;
   }
 
   .archive-card[hidden] {
@@ -500,65 +508,61 @@ const formatDate = (date: Date) => date.toISOString().slice(0, 10);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 9px;
-    margin-bottom: 8px;
+    gap: 10px;
+    margin-bottom: 10px;
   }
 
   .archive-meta time {
     font-family: var(--font-mono);
-    font-size: 0.81rem;
-    color: var(--text-muted);
+    font-size: 0.82rem;
+    color: var(--md-on-surface-muted);
   }
 
   .tag-text {
-    font-size: 0.79rem;
-    color: var(--text-muted);
+    font-size: 0.8rem;
+    color: var(--md-on-surface-muted);
   }
 
   .archive-title {
-    margin: 0 0 6px;
-    font-size: 1.15rem;
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 1.18rem;
     line-height: 1.38;
     letter-spacing: -0.015em;
   }
 
   .archive-summary {
     margin: 0;
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-    line-height: 1.66;
+    font-size: 0.91rem;
+    color: var(--md-on-surface-variant);
+    line-height: 1.68;
   }
 
   .archive-thumb {
-    width: 172px;
+    width: 176px;
     aspect-ratio: 16 / 10;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     overflow: hidden;
-    border: 1px solid var(--border);
     flex-shrink: 0;
-    background: var(--bg-subtle);
+    background: var(--md-surface-low);
   }
 
   .archive-thumb img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 420ms var(--ease-emphasized);
   }
 
   .archive-card:hover .archive-thumb img {
-    transform: scale(1.04);
+    transform: scale(1.03);
   }
 
   @media (max-width: 680px) {
-    .year-strip {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
     .archive-card {
       flex-direction: column;
       align-items: stretch;
-      padding: 18px;
+      padding: 20px;
     }
 
     .archive-thumb {

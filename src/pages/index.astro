@@ -34,11 +34,11 @@ const getBentoClass = (id: string, hasImage: boolean) => {
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description}>
-  <!-- Hero 非对称个人名片区 -->
+  <!-- Hero：DeepMind 级大留白编辑感 + M3 Expressive 有机花瓣头像 -->
   <section class="hero">
     <div class="container hero-grid">
       <div class="hero-copy" data-reveal>
-        <div class="status-pill">
+        <div class="status-chip">
           <span class="status-dot" aria-hidden="true"></span>
           <span>{HERO.badge}</span>
         </div>
@@ -60,13 +60,14 @@ const getBentoClass = (id: string, hasImage: boolean) => {
         </div>
       </div>
 
-      <aside class="hero-card card spotlight-card" data-reveal data-reveal-delay="1">
-        <div class="avatar-frame">
-          <picture>
-            <source srcset={SITE.avatar} type="image/webp" />
-            <img src={SITE.avatarFallback} alt={`${SITE.owner} 头像`} width="320" height="320" />
-          </picture>
-          <span class="avatar-badge">HUST · 2027</span>
+      <aside class="hero-card card card-low" data-reveal data-reveal-delay="1">
+        <div class="avatar-stage">
+          <div class="avatar-expressive">
+            <picture>
+              <source srcset={SITE.avatar} type="image/webp" />
+              <img src={SITE.avatarFallback} alt={`${SITE.owner} 头像`} width="260" height="260" />
+            </picture>
+          </div>
         </div>
         <div class="profile-card-meta">
           <div class="profile-name-row">
@@ -78,7 +79,7 @@ const getBentoClass = (id: string, hasImage: boolean) => {
             <span class="pill">计算社会科学</span>
             <span class="pill">AI 协作工具</span>
             <span class="pill">项目管理</span>
-            <span class="pill pill-purple">游戏评测</span>
+            <span class="pill pill-tonal">游戏评测</span>
           </div>
           <div class="profile-links">
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
@@ -89,14 +90,10 @@ const getBentoClass = (id: string, hasImage: boolean) => {
       </aside>
     </div>
 
-    <!-- Bento 指标胶囊条 -->
+    <!-- 干净克制的 M3 Tonal 指标条（无编号/无脉冲杂讯） -->
     <div class="container metrics-strip">
       {HERO.metrics.map((m, i) => (
-        <div class="metric-item card spotlight-card" data-reveal data-reveal-delay={String((i % 4) + 1)}>
-          <div class="metric-top">
-            <span class="metric-index">0{i + 1}</span>
-            <span class="metric-pulse" aria-hidden="true"></span>
-          </div>
+        <div class="metric-item card" data-reveal data-reveal-delay={String((i % 4) + 1)}>
           <div class="metric-value">{m.value}</div>
           <div class="metric-label">{m.label}</div>
         </div>
@@ -104,12 +101,12 @@ const getBentoClass = (id: string, hasImage: boolean) => {
     </div>
   </section>
 
-  <!-- 精选作品集（非对称 Bento 布局） -->
+  <!-- 精选作品集 -->
   <section class="section">
     <div class="container">
       <div class="section-head" data-reveal>
         <div>
-          <p class="section-eyebrow">Featured Work · Bento</p>
+          <p class="section-eyebrow">Selected Work</p>
           <h2 class="section-title">精选作品与实证研究</h2>
           <p class="section-desc">
             从可审计的 AI 文献桌面端，到量化内容生态建模、自动化团务软件与乡村田野调查。
@@ -118,7 +115,7 @@ const getBentoClass = (id: string, hasImage: boolean) => {
         <a href="/projects/" class="btn btn-secondary">查看全部详情 →</a>
       </div>
 
-      <!-- 主推旗舰项目：SRA 非对称双栏横幅 -->
+      <!-- 主推旗舰项目：SRA 实色嵌套双栏卡片 -->
       <article class="card card-interactive flagship-card" data-reveal>
         <div class="flagship-layout">
           <div class="flagship-main">
@@ -127,7 +124,7 @@ const getBentoClass = (id: string, hasImage: boolean) => {
               <div>
                 <div class="pill-row">
                   <span class="pill pill-accent">{sraProject.category}</span>
-                  <span class="pill pill-teal">{sraProject.status}</span>
+                  <span class="pill pill-tertiary">{sraProject.status}</span>
                   <span class="meta-period">{sraProject.period}</span>
                 </div>
                 <h3 class="flagship-title">{sraProject.title}</h3>
@@ -158,9 +155,9 @@ const getBentoClass = (id: string, hasImage: boolean) => {
           </div>
 
           <div class="flagship-points">
-            {sraProject.approach.map((point, idx) => (
+            {sraProject.approach.map((point) => (
               <div class="point-item">
-                <span class="point-num" aria-hidden="true">0{idx + 1}</span>
+                <span class="point-marker" aria-hidden="true"></span>
                 <span>{point}</span>
               </div>
             ))}
@@ -176,7 +173,7 @@ const getBentoClass = (id: string, hasImage: boolean) => {
           const isPaper = proj.id === 'xiaohongshu-research';
           return (
             <article
-              class:list={['card', 'card-interactive', 'project-card', bentoClass, { 'is-paper-card': isPaper }]}
+              class:list={['card', 'card-interactive', 'project-card', bentoClass]}
               data-reveal
               data-reveal-delay={String((idx % 3) + 1)}
             >
@@ -189,7 +186,7 @@ const getBentoClass = (id: string, hasImage: boolean) => {
               <div class="project-body">
                 <div class="pill-row">
                   <span class="pill pill-accent">{proj.category}</span>
-                  {isPaper && <span class="pill pill-teal">旗舰实证长文</span>}
+                  {isPaper && <span class="pill pill-tertiary">旗舰实证长文</span>}
                   <span class="meta-period">{proj.period}</span>
                 </div>
 
@@ -219,7 +216,9 @@ const getBentoClass = (id: string, hasImage: boolean) => {
                     {proj.links.map((lk, linkIdx) => (
                       <a
                         href={lk.href}
-                        class:list={['inline-link', { 'inline-link-featured': isPaper && linkIdx === 0 }]}
+                        class:list={[
+                          isPaper && linkIdx === 0 ? 'btn btn-primary btn-sm' : 'inline-link',
+                        ]}
                       >
                         {lk.label} →
                       </a>
@@ -234,32 +233,37 @@ const getBentoClass = (id: string, hasImage: boolean) => {
     </div>
   </section>
 
-  <!-- 游戏体验与结构化评测雷达（2 + 3 非对称 Bento 布局） -->
+  <!-- 游戏体验与结构化评测视角 -->
   <section class="section section-tight">
     <div class="container">
       <div class="section-head" data-reveal>
         <div>
-          <p class="section-eyebrow">Game Experience &amp; Evaluation Lens</p>
+          <p class="section-eyebrow">Game Evaluation</p>
           <h2 class="section-title">多品类游戏体验与评测视角</h2>
           <p class="section-desc">
             Steam 收录 132 款游戏及应用，习惯将不同品类的核心循环、节奏曲线与体验落差沉淀为可复用的评测维度。
           </p>
+        </div>
+        <div class="section-actions">
+          <a href="/blog/game-evaluation-framework-multi-genre/" class="btn btn-secondary btn-sm">
+            多品类评测拆解 →
+          </a>
+          <a href="/blog/llm-game-evaluation-methodology/" class="btn btn-ghost btn-sm">
+            AI 游戏测评框架 →
+          </a>
         </div>
       </div>
 
       <div class="game-bento">
         {GAME_RADAR.map((item, idx) => (
           <div
-            class:list={['card', 'card-interactive', 'game-card', idx < 2 ? 'game-wide' : 'game-std']}
+            class:list={['card', 'card-interactive', 'game-card', idx < 2 ? 'game-span-3' : 'game-span-2']}
             data-reveal
             data-reveal-delay={String((idx % 3) + 1)}
           >
             <div class="game-head">
-              <div class="game-title-wrap">
-                <span class="game-idx">0{idx + 1}</span>
-                <h3>{item.genre}</h3>
-              </div>
-              <span class="pill pill-purple">{item.hoursTag}</span>
+              <h3>{item.genre}</h3>
+              <span class="pill pill-tonal">{item.hoursTag}</span>
             </div>
             <div class="game-titles">
               {item.titles.map((t) => (
@@ -270,27 +274,6 @@ const getBentoClass = (id: string, hasImage: boolean) => {
           </div>
         ))}
       </div>
-
-      <!-- 深度评测长文双入口 -->
-      <div class="eval-essays" data-reveal>
-        <a href="/blog/game-evaluation-framework-multi-genre/" class="card card-interactive eval-essay-card">
-          <div class="eval-essay-copy">
-            <span class="pill pill-purple">深度评测框架 · 长文</span>
-            <h3>多品类游戏体验拆解与结构化评测框架</h3>
-            <p>从核心循环、节奏曲线到体验落差，系统沉淀跨品类游戏评测维度的实战方法。</p>
-          </div>
-          <span class="eval-essay-cta">阅读长文 →</span>
-        </a>
-
-        <a href="/blog/llm-game-evaluation-methodology/" class="card card-interactive eval-essay-card">
-          <div class="eval-essay-copy">
-            <span class="pill pill-accent">AI × 游戏评测 · 方法论</span>
-            <h3>大模型辅助游戏体验评测与分析方法论</h3>
-            <p>结合社会科学编码思路与 LLM 评测范式，探索可复核的玩家反馈与体验分析工作流。</p>
-          </div>
-          <span class="eval-essay-cta">阅读长文 →</span>
-        </a>
-      </div>
     </div>
   </section>
 
@@ -299,13 +282,13 @@ const getBentoClass = (id: string, hasImage: boolean) => {
     <div class="container">
       <div class="section-head" data-reveal>
         <div>
-          <p class="section-eyebrow">Writing &amp; Archive</p>
-          <h2 class="section-title">近期博文与学术沉淀</h2>
+          <p class="section-eyebrow">Latest Writing</p>
+          <h2 class="section-title">近期博文与研究笔记</h2>
           <p class="section-desc">
-            横跨 2024–2026 共收录 {allPosts.length} 篇文章，涵盖计算社会科学实证论文、AI 实践笔记、开源发布记录与社会学书评。
+            收录横跨 2024–2026 年的 {allPosts.length} 篇文章，涵盖计算社会科学论文、AI 实践、游戏评测、开源发布与课程笔记。
           </p>
         </div>
-        <a href="/blog/" class="btn btn-secondary">全部文章与时间轴 →</a>
+        <a href="/blog/" class="btn btn-secondary">全部文章与筛选 →</a>
       </div>
 
       <div class="posts-list">
@@ -318,9 +301,9 @@ const getBentoClass = (id: string, hasImage: boolean) => {
           >
             <div class="post-row-meta">
               <time datetime={formatDate(post.data.pubDate)}>{formatDate(post.data.pubDate)}</time>
-              <div class="post-row-badges">
+              <div class="post-row-pills">
                 <span class="pill pill-accent">{post.data.category}</span>
-                {post.data.featured && <span class="pill pill-teal">精选</span>}
+                {post.data.featured && <span class="pill pill-tertiary">精选</span>}
               </div>
             </div>
             <div class="post-row-main">
@@ -337,78 +320,56 @@ const getBentoClass = (id: string, hasImage: boolean) => {
 
 <style>
   .hero {
-    padding: 54px 0 30px;
+    padding: 64px 0 36px;
   }
 
   .hero-grid {
     display: grid;
-    grid-template-columns: 1.32fr 0.88fr;
-    gap: 34px;
+    grid-template-columns: 1.38fr 0.82fr;
+    gap: 44px;
     align-items: center;
   }
 
-  .status-pill {
+  .status-chip {
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    padding: 6px 15px;
+    padding: 7px 15px;
     border-radius: var(--radius-full);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
-    font-size: 0.83rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    margin-bottom: 20px;
-    box-shadow: var(--shadow-sm);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: var(--md-surface-container);
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--md-on-surface-variant);
+    margin-bottom: 24px;
   }
 
   .status-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #2dd4bf;
-    box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.2);
-    animation: statusPulse 2.6s ease-in-out infinite;
-  }
-
-  @keyframes statusPulse {
-    0%, 100% {
-      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.22);
-    }
-    50% {
-      box-shadow: 0 0 0 7px rgba(45, 212, 191, 0.06);
-    }
+    background: var(--md-tertiary);
+    flex-shrink: 0;
   }
 
   .hero-title {
-    margin: 0 0 20px;
-    font-size: clamp(2.05rem, 4.1vw, 3.15rem);
-    line-height: 1.16;
-    letter-spacing: -0.032em;
-    font-weight: 800;
+    margin: 0 0 22px;
+    font-family: var(--font-display);
+    font-size: clamp(2.15rem, 4.4vw, 3.45rem);
+    line-height: 1.14;
+    letter-spacing: -0.036em;
+    font-weight: 700;
+    color: var(--md-on-surface);
   }
 
   .hero-accent {
-    background: linear-gradient(115deg, #38bdf8 0%, #2dd4bf 48%, #818cf8 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  :global(html[data-theme="light"]) .hero-accent {
-    background: linear-gradient(115deg, #0284c7 0%, #0d9488 50%, #4f46e5 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--md-primary);
   }
 
   .hero-intro {
-    margin: 0 0 28px;
-    font-size: 1.03rem;
-    line-height: 1.84;
-    color: var(--text-secondary);
+    margin: 0 0 32px;
+    font-size: 1.05rem;
+    line-height: 1.82;
+    color: var(--md-on-surface-variant);
     max-width: 600px;
   }
 
@@ -420,47 +381,15 @@ const getBentoClass = (id: string, hasImage: boolean) => {
   }
 
   .hero-card {
-    padding: 18px;
+    padding: 24px;
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 18px;
   }
 
-  .avatar-frame {
-    position: relative;
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    aspect-ratio: 4 / 3;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-subtle);
-  }
-
-  .avatar-frame img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 22%;
-    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .hero-card:hover .avatar-frame img {
-    transform: scale(1.03);
-  }
-
-  .avatar-badge {
-    position: absolute;
-    right: 10px;
-    bottom: 10px;
-    padding: 3px 10px;
-    border-radius: var(--radius-full);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: #e2e8f0;
-    background: rgba(9, 11, 16, 0.68);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+  .avatar-stage {
+    width: 210px;
+    margin: 4px auto 0;
   }
 
   .profile-name-row {
@@ -468,20 +397,21 @@ const getBentoClass = (id: string, hasImage: boolean) => {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    font-size: 1.08rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
   }
 
   .profile-sub {
-    margin: 5px 0 12px;
-    font-size: 0.87rem;
-    color: var(--text-secondary);
+    margin: 5px 0 14px;
+    font-size: 0.88rem;
+    color: var(--md-on-surface-variant);
   }
 
   .profile-tags {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
 
   .profile-links {
@@ -490,104 +420,71 @@ const getBentoClass = (id: string, hasImage: boolean) => {
     align-items: center;
     gap: 8px;
     font-size: 0.82rem;
-    color: var(--text-muted);
-    padding-top: 11px;
-    border-top: 1px solid var(--border);
+    color: var(--md-on-surface-muted);
+    padding-top: 14px;
+    border-top: 1px solid var(--md-outline-variant);
   }
 
   .profile-links a:hover {
-    color: var(--accent);
+    color: var(--md-primary);
   }
 
   .meta-dot {
-    opacity: 0.45;
+    opacity: 0.5;
   }
 
   /* Metrics Strip */
   .metrics-strip {
-    margin-top: 30px;
+    margin-top: 40px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
+    gap: 16px;
   }
 
   .metric-item {
-    padding: 16px 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .metric-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 4px;
-  }
-
-  .metric-index {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    letter-spacing: 0.06em;
-  }
-
-  .metric-pulse {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-    opacity: 0.55;
+    padding: 22px 24px;
   }
 
   .metric-value {
-    font-size: 1.44rem;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    background: linear-gradient(120deg, var(--text) 20%, var(--accent) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    line-height: 1.2;
+    font-family: var(--font-display);
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--md-primary);
+    line-height: 1.15;
   }
 
   .metric-label {
-    font-size: 0.82rem;
-    color: var(--text-secondary);
-    line-height: 1.48;
+    margin-top: 8px;
+    font-size: 0.84rem;
+    color: var(--md-on-surface-variant);
+    line-height: 1.5;
   }
 
-  /* Flagship Card */
+  /* Flagship SRA Card */
   .flagship-card {
-    padding: 30px;
-    margin-bottom: 18px;
-    background:
-      radial-gradient(640px 280px at 100% 0%, rgba(56, 189, 248, 0.12), transparent 65%),
-      radial-gradient(500px 240px at 0% 100%, rgba(129, 140, 248, 0.08), transparent 65%),
-      var(--bg-elevated);
+    padding: 32px;
+    margin-bottom: 20px;
   }
 
   .flagship-layout {
     display: grid;
     grid-template-columns: 1.12fr 0.88fr;
     gap: 28px;
-    align-items: center;
+    align-items: start;
   }
 
   .flagship-top {
     display: flex;
     align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 14px;
+    gap: 18px;
+    margin-bottom: 16px;
   }
 
   .flagship-logo {
-    width: 60px;
-    height: 60px;
-    border-radius: 15px;
-    border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow-sm);
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
     flex-shrink: 0;
   }
 
@@ -595,38 +492,38 @@ const getBentoClass = (id: string, hasImage: boolean) => {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 7px;
-    margin-bottom: 7px;
+    gap: 8px;
+    margin-bottom: 8px;
   }
 
   .meta-period {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-family: var(--font-mono);
-    color: var(--text-muted);
+    color: var(--md-on-surface-muted);
   }
 
   .flagship-title {
     margin: 0;
-    font-size: 1.42rem;
-    letter-spacing: -0.022em;
-    line-height: 1.28;
+    font-family: var(--font-display);
+    font-size: 1.48rem;
+    letter-spacing: -0.025em;
   }
 
   .flagship-sub {
     margin: 4px 0 0;
-    color: var(--text-secondary);
-    font-size: 0.93rem;
+    color: var(--md-on-surface-variant);
+    font-size: 0.94rem;
   }
 
   .flagship-summary {
     margin: 0 0 18px;
-    font-size: 0.96rem;
-    line-height: 1.75;
-    color: var(--text-secondary);
+    font-size: 0.98rem;
+    line-height: 1.78;
+    color: var(--md-on-surface-variant);
   }
 
   .flagship-actions {
-    margin-top: 18px;
+    margin-top: 22px;
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
@@ -635,32 +532,28 @@ const getBentoClass = (id: string, hasImage: boolean) => {
   .flagship-points {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
 
   .point-item {
     display: flex;
     align-items: flex-start;
-    gap: 11px;
-    padding: 13px 15px;
+    gap: 12px;
+    padding: 15px 18px;
     border-radius: var(--radius-md);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    font-size: 0.86rem;
-    line-height: 1.6;
-    color: var(--text-secondary);
+    background: var(--md-surface-low);
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--md-on-surface-variant);
   }
 
-  .point-num {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 700;
-    color: var(--accent);
-    padding: 2px 6px;
-    border-radius: 6px;
-    background: var(--accent-soft);
+  .point-marker {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--md-primary);
     flex-shrink: 0;
-    margin-top: 2px;
+    margin-top: 8px;
   }
 
   .stack-row {
@@ -671,29 +564,18 @@ const getBentoClass = (id: string, hasImage: boolean) => {
 
   .tech-chip {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
-    padding: 3px 9px;
-    border-radius: 6px;
-    background: var(--bg-subtle);
-    color: var(--text-secondary);
-    border: 1px solid var(--border);
+    font-size: 0.76rem;
+    padding: 4px 10px;
+    border-radius: var(--radius-xs);
+    background: var(--md-surface-low);
+    color: var(--md-on-surface-variant);
   }
 
-  .btn-sm {
-    padding: 8px 15px;
-    font-size: 0.85rem;
-  }
-
-  /* Asymmetric 12-Col Projects Bento Grid */
+  /* 12-Col Bento Projects */
   .projects-bento {
     display: grid;
-    grid-template-columns: repeat(12, 1fr);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 18px;
-  }
-
-  .project-card {
-    display: flex;
-    flex-direction: column;
   }
 
   .bento-wide {
@@ -707,20 +589,22 @@ const getBentoClass = (id: string, hasImage: boolean) => {
   .bento-horizontal {
     grid-column: span 12;
     display: grid;
-    grid-template-columns: 0.92fr 1.08fr;
+    grid-template-columns: 1.02fr 0.98fr;
     align-items: stretch;
   }
 
-  .is-paper-card {
-    background:
-      radial-gradient(480px 240px at 100% 0%, rgba(45, 212, 191, 0.1), transparent 65%),
-      var(--bg-elevated);
+  .project-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-card.bento-horizontal {
+    display: grid;
   }
 
   .project-thumb {
     overflow: hidden;
-    background: var(--bg-subtle);
-    border-right: 1px solid var(--border);
+    background: var(--md-surface-low);
     min-height: 240px;
   }
 
@@ -729,15 +613,15 @@ const getBentoClass = (id: string, hasImage: boolean) => {
     height: 100%;
     object-fit: cover;
     object-position: top center;
-    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 460ms var(--ease-emphasized);
   }
 
   .project-card:hover .project-thumb img {
-    transform: scale(1.03);
+    transform: scale(1.025);
   }
 
   .project-body {
-    padding: 24px;
+    padding: 26px;
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -745,58 +629,58 @@ const getBentoClass = (id: string, hasImage: boolean) => {
 
   .project-title {
     margin: 4px 0 4px;
-    font-size: 1.18rem;
-    line-height: 1.35;
-    letter-spacing: -0.018em;
+    font-family: var(--font-display);
+    font-size: 1.24rem;
+    line-height: 1.32;
+    letter-spacing: -0.02em;
   }
 
   .project-sub {
-    margin: 0 0 10px;
-    font-size: 0.85rem;
-    color: var(--text-muted);
+    margin: 0 0 12px;
+    font-size: 0.86rem;
+    color: var(--md-on-surface-muted);
   }
 
   .project-summary {
-    margin: 0 0 16px;
-    font-size: 0.91rem;
-    color: var(--text-secondary);
-    line-height: 1.68;
+    margin: 0 0 18px;
+    font-size: 0.92rem;
+    color: var(--md-on-surface-variant);
+    line-height: 1.72;
     flex: 1;
   }
 
   .mini-stats {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
 
   .mini-stat {
-    padding: 10px 12px;
-    border-radius: var(--radius-sm);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--md-surface-low);
   }
 
   .mini-stat strong {
-    font-family: var(--font-mono);
-    font-size: 1rem;
-    color: var(--accent);
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    color: var(--md-primary);
     line-height: 1.2;
   }
 
   .mini-stat span {
-    font-size: 0.74rem;
-    color: var(--text-muted);
+    display: block;
+    margin-top: 3px;
+    font-size: 0.76rem;
+    color: var(--md-on-surface-muted);
   }
 
   .project-links {
-    margin-top: 16px;
-    padding-top: 13px;
-    border-top: 1px solid var(--border);
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--md-outline-variant);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -804,51 +688,39 @@ const getBentoClass = (id: string, hasImage: boolean) => {
   }
 
   .inline-link {
-    font-size: 0.87rem;
+    font-size: 0.88rem;
     font-weight: 600;
-    color: var(--accent);
-    transition: color 0.16s ease, transform 0.16s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+    color: var(--md-primary);
   }
 
   .inline-link:hover {
-    color: var(--accent-hover);
-    transform: translateX(2px);
-  }
-
-  .inline-link-featured {
-    padding: 6px 14px;
-    border-radius: var(--radius-full);
-    background: var(--accent-soft);
-    border: 1px solid rgba(56, 189, 248, 0.28);
-  }
-
-  .inline-link-featured:hover {
-    background: rgba(56, 189, 248, 0.22);
-    transform: translateX(3px);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   /* Game Radar 2 + 3 Bento */
+  .section-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
   .game-bento {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 16px;
   }
 
-  .game-wide {
+  .game-span-3 {
     grid-column: span 3;
   }
 
-  .game-std {
+  .game-span-2 {
     grid-column: span 2;
   }
 
   .game-card {
-    padding: 20px 22px;
-    display: flex;
-    flex-direction: column;
+    padding: 24px;
   }
 
   .game-head {
@@ -859,24 +731,11 @@ const getBentoClass = (id: string, hasImage: boolean) => {
     margin-bottom: 12px;
   }
 
-  .game-title-wrap {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-  }
-
-  .game-idx {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 700;
-    color: var(--accent-2);
-    opacity: 0.85;
-  }
-
   .game-head h3 {
     margin: 0;
-    font-size: 1.03rem;
-    letter-spacing: -0.01em;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    letter-spacing: -0.015em;
   }
 
   .game-titles {
@@ -887,67 +746,18 @@ const getBentoClass = (id: string, hasImage: boolean) => {
   }
 
   .game-tag {
-    font-size: 0.79rem;
-    padding: 3px 9px;
-    border-radius: 6px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    color: var(--text);
+    font-size: 0.8rem;
+    padding: 4px 10px;
+    border-radius: var(--radius-xs);
+    background: var(--md-surface-low);
+    color: var(--md-on-surface);
   }
 
   .game-focus {
     margin: 0;
-    font-size: 0.86rem;
-    color: var(--text-secondary);
-    line-height: 1.65;
-    margin-top: auto;
-  }
-
-  /* Evaluation Deep-Dive Essays Strip */
-  .eval-essays {
-    margin-top: 16px;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-  }
-
-  .eval-essay-card {
-    padding: 20px 22px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-    background:
-      radial-gradient(360px 180px at 100% 0%, var(--accent-2-soft), transparent 70%),
-      var(--bg-elevated);
-  }
-
-  .eval-essay-copy h3 {
-    margin: 9px 0 5px;
-    font-size: 1.04rem;
-    line-height: 1.38;
-    letter-spacing: -0.015em;
-  }
-
-  .eval-essay-copy p {
-    margin: 0;
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
-  }
-
-  .eval-essay-cta {
-    flex-shrink: 0;
-    font-size: 0.84rem;
-    font-weight: 600;
-    color: var(--accent);
-    white-space: nowrap;
-    transition: transform 0.2s ease, color 0.2s ease;
-  }
-
-  .eval-essay-card:hover .eval-essay-cta {
-    transform: translateX(4px);
-    color: var(--accent-hover);
+    font-size: 0.88rem;
+    color: var(--md-on-surface-variant);
+    line-height: 1.68;
   }
 
   /* Posts List */
@@ -958,43 +768,44 @@ const getBentoClass = (id: string, hasImage: boolean) => {
   }
 
   .post-row {
-    padding: 19px 24px;
+    padding: 22px 26px;
     display: grid;
-    grid-template-columns: 185px 1fr auto;
+    grid-template-columns: 184px 1fr auto;
     align-items: center;
-    gap: 18px;
+    gap: 20px;
   }
 
   .post-row-meta {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 7px;
+    gap: 8px;
   }
 
-  .post-row-meta time {
-    font-family: var(--font-mono);
-    font-size: 0.81rem;
-    color: var(--text-muted);
-  }
-
-  .post-row-badges {
+  .post-row-pills {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
   }
 
+  .post-row-meta time {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--md-on-surface-muted);
+  }
+
   .post-row-title {
-    margin: 0 0 5px;
-    font-size: 1.07rem;
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
     line-height: 1.4;
-    letter-spacing: -0.012em;
+    letter-spacing: -0.015em;
   }
 
   .post-row-summary {
     margin: 0;
-    font-size: 0.88rem;
-    color: var(--text-secondary);
+    font-size: 0.89rem;
+    color: var(--md-on-surface-variant);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -1003,19 +814,19 @@ const getBentoClass = (id: string, hasImage: boolean) => {
 
   .post-row-arrow {
     font-size: 1.15rem;
-    color: var(--text-muted);
-    transition: transform 0.22s ease, color 0.22s ease;
+    color: var(--md-on-surface-muted);
+    transition: transform 240ms var(--ease-emphasized), color 200ms var(--ease-emphasized);
   }
 
   .post-row:hover .post-row-arrow {
-    transform: translateX(5px);
-    color: var(--accent);
+    transform: translateX(4px);
+    color: var(--md-primary);
   }
 
   @media (max-width: 960px) {
     .hero-grid,
     .flagship-layout,
-    .bento-horizontal {
+    .project-card.bento-horizontal {
       grid-template-columns: 1fr;
     }
 
@@ -1025,50 +836,31 @@ const getBentoClass = (id: string, hasImage: boolean) => {
 
     .bento-wide,
     .bento-compact,
-    .bento-horizontal {
+    .bento-horizontal,
+    .game-span-3,
+    .game-span-2 {
       grid-column: span 12;
     }
 
-    .project-thumb {
-      border-right: none;
-      border-bottom: 1px solid var(--border);
-      aspect-ratio: 16 / 9;
-      min-height: 0;
-    }
-
     .game-bento {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    .game-wide,
-    .game-std {
-      grid-column: span 1;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
     }
   }
 
   @media (max-width: 680px) {
     .hero {
-      padding: 36px 0 20px;
+      padding: 36px 0 24px;
     }
 
-    .flagship-card {
+    .flagship-card,
+    .project-body {
       padding: 20px;
-    }
-
-    .game-bento,
-    .eval-essays {
-      grid-template-columns: 1fr;
-    }
-
-    .eval-essay-card {
-      flex-direction: column;
-      align-items: flex-start;
     }
 
     .post-row {
       grid-template-columns: 1fr;
       gap: 10px;
-      padding: 18px;
+      padding: 18px 20px;
     }
 
     .post-row-meta {
@@ -1079,6 +871,10 @@ const getBentoClass = (id: string, hasImage: boolean) => {
 
     .post-row-arrow {
       display: none;
+    }
+
+    .mini-stats {
+      grid-template-columns: 1fr;
     }
   }
 </style>

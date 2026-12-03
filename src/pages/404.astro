@@ -6,12 +6,14 @@ import { SITE } from '../data/profile';
 <BaseLayout title={`页面未找到 · ${SITE.brand}`}>
   <section class="section">
     <div class="container not-found">
-      <p class="code">404</p>
-      <h1>这个页面走丢了</h1>
-      <p>可能是老博客迁移前的旧链接，或者路径拼写有误。你可以直接从首页或博客检索页找到全部文章。</p>
-      <div class="actions">
-        <a href="/" class="btn btn-primary">回到首页</a>
-        <a href="/blog/" class="btn btn-secondary">浏览博客文章</a>
+      <div class="card card-low not-found-card">
+        <p class="code">404</p>
+        <h1>这个页面走丢了</h1>
+        <p>可能是老博客迁移前的旧链接，或者路径拼写有误。你可以直接从首页或博客检索页找到全部文章。</p>
+        <div class="actions">
+          <a href="/" class="btn btn-primary">回到首页</a>
+          <a href="/blog/" class="btn btn-secondary">浏览博客文章</a>
+        </div>
       </div>
     </div>
   </section>
@@ -19,32 +21,39 @@ import { SITE } from '../data/profile';
 
 <style>
   .not-found {
+    padding: 48px 0;
+    max-width: 560px;
+  }
+
+  .not-found-card {
     text-align: center;
-    padding: 64px 0;
-    max-width: 520px;
+    padding: 48px 32px;
   }
 
   .code {
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: 4rem;
-    font-weight: 800;
-    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 4.5rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: var(--md-primary);
     line-height: 1;
   }
 
   h1 {
-    margin: 16px 0 12px;
-    font-size: 1.7rem;
+    margin: 18px 0 12px;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
   }
 
   p {
-    color: var(--text-secondary);
-    margin: 0 0 26px;
+    color: var(--md-on-surface-variant);
+    margin: 0 0 28px;
   }
 
   .actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 12px;
   }

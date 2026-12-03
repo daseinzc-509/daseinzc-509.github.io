@@ -9,12 +9,14 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
 >
   <section class="section">
     <div class="container">
-      <div class="about-hero card spotlight-card" data-reveal>
-        <div class="about-avatar">
-          <picture>
-            <source srcset={SITE.avatar} type="image/webp" />
-            <img src={SITE.avatarFallback} alt={SITE.owner} width="172" height="172" />
-          </picture>
+      <div class="about-hero card card-low" data-reveal>
+        <div class="about-avatar-stage">
+          <div class="avatar-expressive">
+            <picture>
+              <source srcset={SITE.avatar} type="image/webp" />
+              <img src={SITE.avatarFallback} alt={SITE.owner} width="184" height="184" />
+            </picture>
+          </div>
         </div>
         <div class="about-copy">
           <p class="section-eyebrow">About Me</p>
@@ -43,7 +45,6 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
         <div class="skills-grid">
           {SKILLS.map((group, idx) => (
             <div class="card card-interactive skill-card" data-reveal data-reveal-delay={String(idx + 1)}>
-              <span class="skill-idx">0{idx + 1}</span>
               <h3>{group.group}</h3>
               <p>{group.description}</p>
               <div class="skill-chips">
@@ -68,7 +69,7 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
               <div class="timeline-rail" aria-hidden="true">
                 <span class="timeline-node"></span>
               </div>
-              <div class="card spotlight-card timeline-card">
+              <div class="card timeline-card">
                 <div class="timeline-head">
                   <div>
                     <h3>{item.org}</h3>
@@ -89,8 +90,8 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
       </div>
 
       <!-- 致敬 2024 老站的小注脚 -->
-      <aside class="footnote card spotlight-card" data-reveal>
-        <span class="pill pill-purple">Old Blog Easter Egg · 2024.07</span>
+      <aside class="footnote card card-low" data-reveal>
+        <span class="pill pill-tonal">Old Blog Easter Egg · 2024.07</span>
         <p>
           这个站点最早诞生于 2024 年夏天的 Hexo 博客——当时的自我介绍里写着“在校大学生（社科 QAQ），做个人网站主要是好玩，闲着没事会写一些东西”。网站从纯笔记小站升级了一下（可能是因为ai升级了），但觉得好玩就动手去做的想法一直没变。
         </p>
@@ -101,104 +102,79 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
 
 <style>
   .about-hero {
-    padding: 34px;
+    padding: 36px;
     display: grid;
-    grid-template-columns: 174px 1fr;
-    gap: 30px;
+    grid-template-columns: 184px 1fr;
+    gap: 36px;
     align-items: center;
-    margin-bottom: 48px;
-    background:
-      radial-gradient(560px 260px at 100% 0%, rgba(56, 189, 248, 0.1), transparent 65%),
-      radial-gradient(460px 240px at 0% 100%, rgba(129, 140, 248, 0.08), transparent 65%),
-      var(--bg-elevated);
+    margin-bottom: 56px;
   }
 
-  .about-avatar {
-    width: 174px;
-    height: 174px;
-    border-radius: 24px;
-    overflow: hidden;
-    border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow-md), 0 0 0 4px rgba(56, 189, 248, 0.08);
-  }
-
-  .about-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  .about-avatar-stage {
+    width: 184px;
   }
 
   .about-copy h1 {
-    margin: 0 0 12px;
-    font-size: clamp(1.68rem, 2.9vw, 2.22rem);
-    letter-spacing: -0.025em;
+    margin: 0 0 14px;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3vw, 2.3rem);
+    letter-spacing: -0.03em;
   }
 
   .about-copy p {
     margin: 0 0 12px;
-    color: var(--text-secondary);
-    line-height: 1.8;
+    color: var(--md-on-surface-variant);
+    line-height: 1.82;
   }
 
   .about-copy strong {
-    color: var(--text);
+    color: var(--md-on-surface);
   }
 
   .contact-row {
-    margin-top: 22px;
+    margin-top: 24px;
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
   }
 
   .block {
-    margin-bottom: 48px;
+    margin-bottom: 56px;
   }
 
   .skills-grid {
-    margin-top: 20px;
+    margin-top: 24px;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 18px;
   }
 
   .skill-card {
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .skill-idx {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    font-weight: 700;
-    color: var(--accent);
-    margin-bottom: 8px;
+    padding: 26px;
   }
 
   .skill-card h3 {
-    margin: 0 0 8px;
-    font-size: 1.1rem;
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-size: 1.12rem;
     letter-spacing: -0.015em;
   }
 
   .skill-card p {
-    margin: 0 0 16px;
-    font-size: 0.88rem;
-    color: var(--text-secondary);
-    line-height: 1.65;
+    margin: 0 0 18px;
+    font-size: 0.9rem;
+    color: var(--md-on-surface-variant);
+    line-height: 1.68;
   }
 
   .skill-chips {
-    margin-top: auto;
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 7px;
   }
 
-  /* Timeline */
   .timeline {
-    margin-top: 22px;
+    margin-top: 24px;
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -222,9 +198,8 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
     position: absolute;
     top: 26px;
     bottom: -24px;
-    width: 1px;
-    background: linear-gradient(180deg, var(--accent) 0%, var(--border) 100%);
-    opacity: 0.45;
+    width: 2px;
+    background: var(--md-outline-variant);
   }
 
   .timeline-row:last-child .timeline-rail::before {
@@ -232,18 +207,16 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
   }
 
   .timeline-node {
-    margin-top: 24px;
+    margin-top: 26px;
     width: 11px;
     height: 11px;
     border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-soft);
-    position: relative;
+    background: var(--md-primary);
     z-index: 1;
   }
 
   .timeline-card {
-    padding: 24px 26px;
+    padding: 26px 28px;
   }
 
   .timeline-head {
@@ -252,66 +225,57 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
     align-items: baseline;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   .timeline-head h3 {
     margin: 0;
-    font-size: 1.16rem;
-    letter-spacing: -0.015em;
+    font-family: var(--font-display);
+    font-size: 1.18rem;
   }
 
   .timeline-role {
     margin: 4px 0 0;
     font-size: 0.92rem;
     font-weight: 600;
-    color: var(--accent);
+    color: var(--md-primary);
   }
 
   .timeline-period {
     font-family: var(--font-mono);
     font-size: 0.82rem;
-    color: var(--text-muted);
-    padding: 3px 10px;
+    color: var(--md-on-surface-muted);
+    padding: 4px 12px;
     border-radius: var(--radius-full);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
+    background: var(--md-surface-low);
   }
 
   .timeline-summary {
-    margin: 10px 0 12px;
-    color: var(--text-secondary);
+    margin: 8px 0 12px;
+    color: var(--md-on-surface-variant);
     font-size: 0.94rem;
-    line-height: 1.7;
   }
 
   .timeline-card ul {
     margin: 0;
     padding-left: 1.2em;
-    color: var(--text-secondary);
+    color: var(--md-on-surface-variant);
     font-size: 0.91rem;
-    line-height: 1.74;
+    line-height: 1.76;
   }
 
   .timeline-card li {
     margin-bottom: 6px;
   }
 
-  .timeline-card li:last-child {
-    margin-bottom: 0;
-  }
-
   .footnote {
-    padding: 24px 28px;
-    background:
-      radial-gradient(460px 220px at 100% 0%, var(--accent-2-soft), transparent 70%),
-      var(--bg-elevated);
+    padding: 26px 28px;
   }
 
   .footnote p {
-    margin: 12px 0 0;
-    font-size: 0.92rem;
-    color: var(--text-secondary);
+    margin: 14px 0 0;
+    font-size: 0.93rem;
+    color: var(--md-on-surface-variant);
     line-height: 1.78;
   }
 
@@ -321,9 +285,8 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
       padding: 24px;
     }
 
-    .about-avatar {
-      width: 118px;
-      height: 118px;
+    .about-avatar-stage {
+      width: 132px;
     }
 
     .skills-grid {
@@ -336,10 +299,6 @@ import { SITE, SKILLS, EXPERIENCE } from '../data/profile';
 
     .timeline-rail {
       display: none;
-    }
-
-    .timeline-card {
-      padding: 20px;
     }
   }
 </style>

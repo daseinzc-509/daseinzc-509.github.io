@@ -32,7 +32,7 @@ const readMinutes = Math.max(1, Math.ceil(charCount / 420));
   description={post.data.summary}
   ogImage={post.data.cover || SITE.avatarFallback}
 >
-  <!-- 顶部极细阅读进度条 -->
+  <!-- M3 Linear Reading Progress Bar -->
   <div slot="top-bar" class="reading-progress-track" aria-hidden="true">
     <div id="reading-progress-bar" class="reading-progress-bar"></div>
   </div>
@@ -46,7 +46,7 @@ const readMinutes = Math.max(1, Math.ceil(charCount / 420));
       <header class="article-header">
         <div class="article-meta">
           <span class="pill pill-accent">{post.data.category}</span>
-          {post.data.featured && <span class="pill pill-teal">精选长文</span>}
+          {post.data.featured && <span class="pill pill-tertiary">精选长文</span>}
           <time datetime={formatDate(post.data.pubDate)}>{formatDate(post.data.pubDate)}</time>
           <span class="meta-sep">·</span>
           <span>约 {readMinutes} 分钟阅读</span>
@@ -75,7 +75,7 @@ const readMinutes = Math.max(1, Math.ceil(charCount / 420));
 
         {tocHeadings.length >= 2 && (
           <aside class="toc-aside" aria-label="文章目录">
-            <div class="toc-box card">
+            <div class="toc-box card card-low">
               <div class="toc-header">
                 <span class="toc-title">目录导航</span>
                 <span id="toc-percent" class="toc-percent">0%</span>
@@ -116,7 +116,7 @@ const readMinutes = Math.max(1, Math.ceil(charCount / 420));
   </article>
 </BaseLayout>
 
-<!-- 文章阅读增强：阅读进度条 + 代码块一键复制 + 右侧 TOC ScrollSpy -->
+<!-- 文章阅读增强：M3 阅读进度条 + 代码块一键复制 + 右侧 TOC ScrollSpy -->
 <script is:inline>
   (() => {
     const progressBar = document.getElementById('reading-progress-bar');
@@ -139,10 +139,15 @@ const readMinutes = Math.max(1, Math.ceil(charCount / 420));
         const wrap = document.createElement('div');
         wrap.className = 'code-block-wrap';
 
-        const lang = (pre.getAttribute('data-language') || 'code').trim();
         const header = document.createElement('div');
         header.className = 'code-block-header';
-        header.innerHTML = `<span class="code-lang-label"><span class="code-lang-dot"></span>${lang}</span>`;
+
+        const langSpan = document.createElement('span');
+        langSpan.className = 'code-block-lang';
+        const rawLang =
+          pre.getAttribute('data-language') ||
+          (pre.querySelector('code')?.className.match(/language-([\w-]+)/)?.[1] ?? '');
+        langSpan.textContent = rawLang && rawLang !== 'plaintext' ? rawLang : 'code';
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -150,47 +155,42 @@ const readMinutes = Math.max(1, Math.ceil(charCount / 420));
         btn.setAttribute('aria-label', '复制代码');
         btn.innerHTML = `${copyIconSvg}<span>复制</span>`;
 
-        let timer = 0;
+        let resetTimer = 0;
         btn.addEventListener('click', async () => {
-          const codeEl = pre.querySelector('code');
-          const text = codeEl ? codeEl.textContent || '' : pre.textContent || '';
+          const text = pre.innerText || pre.textContent || '';
           let ok = false;
           try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
+            if (navigator.clipboard && window.isSecureContext) {
               await navigator.clipboard.writeText(text);
               ok = true;
             }
-          } catch {
-            ok = false;
-          }
+          } catch {}
           if (!ok) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
             try {
-              document.execCommand('copy');
-              ok = true;
-            } catch {
-              ok = false;
-            }
-            document.body.removeChild(ta);
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              ok = document.execCommand('copy');
+              document.body.removeChild(ta);
+            } catch {}
           }
-
           if (ok) {
-            window.clearTimeout(timer);
             btn.classList.add('copied');
             btn.innerHTML = `${checkIconSvg}<span>已复制</span>`;
-            timer = window.setTimeout(() => {
+            window.clearTimeout(resetTimer);
+            resetTimer = window.setTimeout(() => {
               btn.classList.remove('copied');
               btn.innerHTML = `${copyIconSvg}<span>复制</span>`;
             }, 1800);
           }
         });
 
+        header.appendChild(langSpan);
         header.appendChild(btn);
+
         pre.parentNode?.insertBefore(wrap, pre);
         wrap.appendChild(header);
         wrap.appendChild(pre);
@@ -199,54 +199,46 @@ const readMinutes = Math.max(1, Math.ceil(charCount / 420));
 
     // 2. Reading progress & TOC ScrollSpy
     const headingEls = tocLinks
-      .map((a) => {
-        const slug = a.getAttribute('data-toc-slug');
-        return slug ? document.getElementById(slug) : null;
-      })
+      .map((a) => document.getElementById(a.getAttribute('data-toc-slug') || ''))
       .filter(Boolean);
 
-    let activeSlug = '';
-    let ticking = false;
+    let lastActiveSlug = '';
+    let rafId = 0;
 
-    function updateScrollState() {
-      ticking = false;
-      const docEl = document.documentElement;
-      const scrollTop = window.scrollY || docEl.scrollTop;
-      const scrollHeight = docEl.scrollHeight - window.innerHeight;
-      const ratio = scrollHeight > 0 ? Math.min(1, Math.max(0, scrollTop / scrollHeight)) : 0;
+    function updateReadingState() {
+      rafId = 0;
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
 
       if (progressBar) {
-        progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        progressBar.style.transform = `scaleX(${ratio})`;
       }
       if (tocPercent) {
         tocPercent.textContent = `${Math.round(ratio * 100)}%`;
       }
 
       if (headingEls.length > 0) {
-        const threshold = 112;
+        const triggerLine = 128;
         let current = headingEls[0];
         for (const el of headingEls) {
-          if (el.getBoundingClientRect().top <= threshold) {
+          if (el.getBoundingClientRect().top <= triggerLine) {
             current = el;
           } else {
             break;
           }
         }
-        if (scrollHeight > 0 && scrollTop >= scrollHeight - 24) {
-          current = headingEls[headingEls.length - 1];
-        }
-
-        const nextSlug = current.id;
-        if (nextSlug !== activeSlug) {
-          activeSlug = nextSlug;
-          tocLinks.forEach((a) => {
-            const isActive = a.getAttribute('data-toc-slug') === activeSlug;
-            a.classList.toggle('active', isActive);
-            if (isActive && tocBox) {
+        const slug = current?.id || '';
+        if (slug && slug !== lastActiveSlug) {
+          lastActiveSlug = slug;
+          tocLinks.forEach((link) => {
+            const active = link.getAttribute('data-toc-slug') === slug;
+            link.classList.toggle('is-active', active);
+            if (active && tocBox) {
+              const linkRect = link.getBoundingClientRect();
               const boxRect = tocBox.getBoundingClientRect();
-              const linkRect = a.getBoundingClientRect();
-              if (linkRect.top < boxRect.top + 48 || linkRect.bottom > boxRect.bottom - 48) {
-                a.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+              if (linkRect.top < boxRect.top + 40 || linkRect.bottom > boxRect.bottom - 40) {
+                link.scrollIntoView({ block: 'nearest' });
               }
             }
           });
@@ -254,18 +246,16 @@ const readMinutes = Math.max(1, Math.ceil(charCount / 420));
       }
     }
 
-    function onScroll() {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(updateScrollState);
+    function scheduleUpdate() {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateReadingState);
       }
     }
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    updateScrollState();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    updateReadingState();
 
-    // 3. Back to top
     backToTopBtn?.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
@@ -273,71 +263,68 @@ const readMinutes = Math.max(1, Math.ceil(charCount / 420));
 </script>
 
 <style>
-  /* Reading Progress Bar */
   .reading-progress-track {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     height: 3px;
-    z-index: 65;
+    z-index: 90;
     background: transparent;
     pointer-events: none;
   }
 
   .reading-progress-bar {
-    width: 100%;
     height: 100%;
-    transform-origin: left center;
+    width: 100%;
+    transform-origin: 0 50%;
     transform: scaleX(0);
-    background: linear-gradient(90deg, #38bdf8 0%, #2dd4bf 55%, #818cf8 100%);
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+    background: var(--md-primary);
+    border-radius: 0 3px 3px 0;
     will-change: transform;
   }
 
   .article-section {
-    padding-top: 34px;
+    padding-top: 36px;
   }
 
   .back-row {
-    margin-bottom: 18px;
+    margin-bottom: 20px;
   }
 
   .back-link {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    padding: 6px 12px;
+    padding: 7px 14px;
     border-radius: var(--radius-full);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    background: var(--md-surface-container);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--md-on-surface-variant);
+    transition: background-color 200ms var(--ease-emphasized), color 200ms var(--ease-emphasized);
   }
 
   .back-link:hover {
-    color: var(--accent);
-    border-color: var(--accent);
-    background: var(--accent-soft);
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
   }
 
   .article-header {
     max-width: 840px;
-    margin-bottom: 36px;
-    padding-bottom: 26px;
-    border-bottom: 1px solid var(--border);
+    margin-bottom: 38px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--md-outline-variant);
   }
 
   .article-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 9px;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    margin-bottom: 14px;
+    gap: 10px;
+    font-size: 0.86rem;
+    color: var(--md-on-surface-muted);
+    margin-bottom: 16px;
   }
 
   .article-meta time {
@@ -345,14 +332,15 @@ const readMinutes = Math.max(1, Math.ceil(charCount / 420));
   }
 
   .meta-sep {
-    opacity: 0.45;
+    opacity: 0.5;
   }
 
   .article-title {
     margin: 0 0 16px;
-    font-size: clamp(1.68rem, 3.3vw, 2.42rem);
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.4vw, 2.55rem);
     line-height: 1.24;
-    letter-spacing: -0.028em;
+    letter-spacing: -0.03em;
   }
 
   .article-tags {
@@ -363,10 +351,9 @@ const readMinutes = Math.max(1, Math.ceil(charCount / 420));
 
   .article-cover {
     margin-top: 24px;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-xl);
     overflow: hidden;
-    border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow-md);
+    background: var(--md-surface-low);
   }
 
   .article-cover img {
@@ -378,12 +365,12 @@ const readMinutes = Math.max(1, Math.ceil(charCount / 420));
   .article-layout {
     display: grid;
     grid-template-columns: minmax(0, var(--prose-w));
-    gap: 42px;
+    gap: 44px;
     align-items: start;
   }
 
   .article-layout.has-toc {
-    grid-template-columns: minmax(0, 1fr) 260px;
+    grid-template-columns: minmax(0, 1fr) 264px;
   }
 
   .toc-aside {
@@ -392,107 +379,102 @@ const readMinutes = Math.max(1, Math.ceil(charCount / 420));
   }
 
   .toc-box {
-    padding: 16px 16px 14px;
-    max-height: calc(100vh - 116px);
-    display: flex;
-    flex-direction: column;
+    padding: 20px;
+    max-height: calc(100vh - 118px);
+    overflow-y: auto;
   }
 
   .toc-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--md-outline-variant);
   }
 
   .toc-title {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-family: var(--font-display);
+    font-size: 0.82rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
+    color: var(--md-on-surface);
   }
 
   .toc-percent {
     font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--md-primary);
   }
 
   .toc-list {
     list-style: none;
     margin: 0;
     padding: 0;
-    overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
   }
 
   .toc-list li {
-    font-size: 0.83rem;
-    line-height: 1.45;
+    font-size: 0.84rem;
+    line-height: 1.48;
   }
 
   .toc-list li.depth-3 a {
     padding-left: 20px;
-    font-size: 0.79rem;
+    font-size: 0.8rem;
   }
 
   .toc-list a {
     display: block;
-    padding: 5px 10px;
-    border-radius: 7px;
-    border-left: 2px solid transparent;
-    color: var(--text-secondary);
-    transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    padding: 6px 12px;
+    border-radius: var(--radius-full);
+    color: var(--md-on-surface-variant);
+    transition: background-color 180ms var(--ease-emphasized), color 180ms var(--ease-emphasized);
   }
 
   .toc-list a:hover {
-    color: var(--text);
-    background: var(--bg-subtle);
+    color: var(--md-on-surface);
+    background: var(--md-state-hover);
   }
 
-  .toc-list a.active {
-    color: var(--accent);
-    background: var(--accent-soft);
-    border-left-color: var(--accent);
+  .toc-list a.is-active {
+    color: var(--md-on-secondary-container);
+    background: var(--md-secondary-container);
     font-weight: 600;
   }
 
   .toc-top-btn {
-    margin-top: 12px;
-    padding: 7px 10px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    background: var(--bg-subtle);
-    color: var(--text-secondary);
-    font-size: 0.78rem;
+    margin-top: 14px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: var(--radius-full);
+    border: none;
+    background: var(--md-surface-container);
+    color: var(--md-on-surface-variant);
+    font-size: 0.8rem;
     font-weight: 600;
-    transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    transition: background-color 180ms var(--ease-emphasized), color 180ms var(--ease-emphasized);
   }
 
   .toc-top-btn:hover {
-    color: var(--accent);
-    border-color: var(--accent);
-    background: var(--accent-soft);
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
   }
 
   .post-nav {
-    margin-top: 52px;
-    padding-top: 28px;
-    border-top: 1px solid var(--border);
+    margin-top: 56px;
+    padding-top: 30px;
+    border-top: 1px solid var(--md-outline-variant);
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
   }
 
   .post-nav-card {
-    padding: 18px 20px;
+    padding: 22px 24px;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -503,13 +485,14 @@ const readMinutes = Math.max(1, Math.ceil(charCount / 420));
   }
 
   .nav-dir {
-    font-size: 0.8rem;
-    color: var(--accent);
+    font-size: 0.82rem;
+    color: var(--md-primary);
     font-weight: 600;
   }
 
   .post-nav-card strong {
-    font-size: 0.96rem;
+    font-family: var(--font-display);
+    font-size: 0.98rem;
     line-height: 1.45;
   }
 
