@@ -9,7 +9,11 @@ const allPosts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
 );
 const recentPosts = allPosts.slice(0, 6);
 const sraProject = PROJECTS[0];
-const otherProjects = PROJECTS.slice(1);
+// 将非通栏卡片（7列 + 5列）排在同一行，通栏图文卡（12列）置底，杜绝 Bento 网格留白空洞
+const otherProjects = [
+  ...PROJECTS.slice(1).filter((p) => !p.image),
+  ...PROJECTS.slice(1).filter((p) => Boolean(p.image)),
+];
 
 const formatDate = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -79,7 +83,7 @@ const getBentoClass = (id: string, hasImage: boolean) => {
             <span class="pill">计算社会科学</span>
             <span class="pill">AI 协作工具</span>
             <span class="pill">项目管理</span>
-            <span class="pill pill-tonal">游戏评测</span>
+            <span class="pill">游戏评测</span>
           </div>
           <div class="profile-links">
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
@@ -354,11 +358,12 @@ const getBentoClass = (id: string, hasImage: boolean) => {
   .hero-title {
     margin: 0 0 22px;
     font-family: var(--font-display);
-    font-size: clamp(2.15rem, 4.4vw, 3.45rem);
-    line-height: 1.14;
-    letter-spacing: -0.036em;
+    font-size: clamp(1.95rem, 3.35vw, 2.82rem);
+    line-height: 1.24;
+    letter-spacing: -0.015em;
     font-weight: 700;
     color: var(--md-on-surface);
+    text-wrap: balance;
   }
 
   .hero-accent {
@@ -408,10 +413,14 @@ const getBentoClass = (id: string, hasImage: boolean) => {
   }
 
   .profile-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
     margin-bottom: 14px;
+  }
+
+  .profile-tags .pill {
+    justify-content: center;
   }
 
   .profile-links {
@@ -575,6 +584,7 @@ const getBentoClass = (id: string, hasImage: boolean) => {
   .projects-bento {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-flow: dense;
     gap: 18px;
   }
 
@@ -603,17 +613,26 @@ const getBentoClass = (id: string, hasImage: boolean) => {
   }
 
   .project-thumb {
+    padding: 16px;
     overflow: hidden;
     background: var(--md-surface-low);
     min-height: 240px;
+    display: flex;
+    align-items: center;
   }
 
   .project-thumb img {
     width: 100%;
     height: 100%;
+    border-radius: var(--radius-md);
     object-fit: cover;
     object-position: top center;
-    transition: transform 460ms var(--ease-emphasized);
+    transition: transform 460ms var(--ease-emphasized), filter 260ms var(--ease-emphasized);
+  }
+
+  :global(html[data-theme="dark"]) .project-thumb img {
+    filter: brightness(0.9) contrast(1.03);
+    box-shadow: 0 0 0 1px var(--md-outline-variant);
   }
 
   .project-card:hover .project-thumb img {
@@ -725,17 +744,18 @@ const getBentoClass = (id: string, hasImage: boolean) => {
 
   .game-head {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 14px;
   }
 
   .game-head h3 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 1.08rem;
+    font-size: 1.1rem;
     letter-spacing: -0.015em;
+    white-space: nowrap;
   }
 
   .game-titles {

@@ -41,9 +41,9 @@ html[data-theme="dark"][data-palette="sapphire"] {
   --md-surface-highest: #323741;
   --md-code-bg: #15181f;
 
-  --md-on-surface: #e3e6ec;
-  --md-on-surface-variant: #b8c0ce;
-  --md-on-surface-muted: #8b94a5;
+  --md-on-surface: #e6e9ef;
+  --md-on-surface-variant: #bec6d4;
+  --md-on-surface-muted: #9aa4b5;
 
   --md-primary: #a8c7fa;
   --md-on-primary: #062e6f;
@@ -353,15 +353,19 @@ body {
   transition: background-color 260ms var(--ease-emphasized), color 260ms var(--ease-emphasized);
 }
 
-/* Single ultra-clean tonal wash at top of canvas (DeepMind restraint) */
+/* Clean opaque Material 3 canvas (no harsh band seam under sticky header) */
 body::before {
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
-  height: 520px;
-  background: radial-gradient(ellipse 72% 88% at 50% -18%, var(--md-hero-wash) 0%, transparent 72%);
+  height: 620px;
+  background: radial-gradient(ellipse 85% 90% at 50% -26%, var(--md-hero-wash) 0%, transparent 76%);
   pointer-events: none;
   z-index: 0;
+}
+
+html[data-theme="dark"] body::before {
+  opacity: 0.55;
 }
 
 body > * {

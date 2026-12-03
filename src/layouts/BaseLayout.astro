@@ -40,12 +40,12 @@ const isActive = (href: string) => {
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-theme="dark" data-palette="sapphire">
+<html lang="zh-CN" data-theme="light" data-palette="sapphire">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#111318" id="theme-color-meta" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f8f9fc" id="theme-color-meta" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
@@ -60,7 +60,7 @@ const isActive = (href: string) => {
     <meta property="og:image" content={ogImageUrl} />
     <meta name="twitter:card" content="summary" />
 
-    <!-- 首屏防闪烁：同步初始化深浅色（默认 dark）与 Material You 色盘（默认 sapphire） -->
+    <!-- 首屏防闪烁：同步初始化深浅色（默认 light 亮色）与 Material You 色盘（默认 sapphire） -->
     <script is:inline>
       (() => {
         const surfaces = {
@@ -69,9 +69,9 @@ const isActive = (href: string) => {
         };
         try {
           const t = localStorage.getItem('theme');
-          const theme = t === 'light' || t === 'dark' ? t : 'dark';
+          const theme = t === 'light' || t === 'dark' ? t : 'light';
           const p = localStorage.getItem('palette');
-          const palette = p && surfaces.dark[p] ? p : 'sapphire';
+          const palette = p && surfaces.light[p] ? p : 'sapphire';
           const root = document.documentElement;
           root.setAttribute('data-theme', theme);
           root.setAttribute('data-palette', palette);
@@ -82,7 +82,7 @@ const isActive = (href: string) => {
             root.classList.add('js-reveal');
           }
         } catch {
-          document.documentElement.setAttribute('data-theme', 'dark');
+          document.documentElement.setAttribute('data-theme', 'light');
           document.documentElement.setAttribute('data-palette', 'sapphire');
         }
       })();
